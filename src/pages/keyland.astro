@@ -3,876 +3,883 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Práctica de Escritura</title>
-        <style>
-            @import url("https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&family=Indie+Flower&family=Luckiest+Guy&family=Roboto:wght@400;700&display=swap");
-        </style>
-        <style>
+        <title>Keyland · Práctica de Escritura</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Nunito:wght@700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style is:inline>
             * {
                 margin: 0;
                 padding: 0;
                 box-sizing: border-box;
             }
 
+            :root {
+                --font-display: "Quicksand", system-ui, sans-serif;
+                --font-body: "Nunito", system-ui, sans-serif;
+                --ink: #2e2a4f;
+                --ink-soft: #7a76a3;
+                --paper: #ffffff;
+                --coral: #ff6b6b;
+                --coral-shadow: #d94f4f;
+                --sun: #ffc53d;
+                --sun-shadow: #dd9f00;
+                --grass: #3fbf66;
+                --grass-shadow: #2e9e4f;
+                --blue: #3fa7f5;
+                --blue-shadow: #2f87cc;
+                --grape: #8f6bf2;
+                --grape-shadow: #7452d4;
+                --panel: #eaf1fe;
+                --rim: #c9d6f2;
+                --tile-rim: #e3e9f7;
+                --tile: clamp(46px, 6.5vw, 72px);
+            }
+
             body {
-                font-family: "Comic Relief", system-ui;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                min-height: 100vh;
-                display: flex;
-                justify-content: center;
-                align-items: flex-start;
-                padding: 20px;
+                font-family: var(--font-body);
                 font-weight: 700;
-                gap: 20px;
+                color: var(--ink);
+                background: linear-gradient(
+                    180deg,
+                    #bae3ff 0%,
+                    #e7f5ff 55%,
+                    #fff6e5 100%
+                );
+                background-attachment: fixed;
+                min-height: 100vh;
+                padding: 16px 20px 90px;
             }
 
-            .main-container {
-                display: flex;
-                gap: 20px;
-                max-width: 1400px;
-                width: 100%;
+            /* ── Nubes de fondo ─────────────────────────── */
+            .cloud {
+                position: fixed;
+                background: rgba(255, 255, 255, 0.85);
+                border-radius: 999px;
+                z-index: -1;
+                animation: drift 70s linear infinite alternate;
             }
 
-            .container {
-                background: white;
-                border-radius: 20px;
-                padding: 30px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-                flex: 2;
+            .cloud::before,
+            .cloud::after {
+                content: "";
+                position: absolute;
+                background: inherit;
+                border-radius: 50%;
             }
 
-            .history-container {
-                background: white;
-                border-radius: 20px;
-                padding: 20px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-                flex: 1;
-                max-height: 80vh;
-                overflow-y: auto;
+            .cloud-1 {
+                width: 180px;
+                height: 54px;
+                top: 8%;
+                left: 6%;
             }
 
-            h1 {
-                text-align: center;
-                color: #4a5568;
-                margin-bottom: 30px;
-                font-size: 2rem;
+            .cloud-1::before {
+                width: 70px;
+                height: 70px;
+                top: -32px;
+                left: 28px;
             }
 
-            .sentence-display {
-                background: #f7fafc;
-                border: 3px solid #e2e8f0;
-                border-radius: 15px;
-                padding: 20px;
-                margin-bottom: 30px;
-                text-align: center;
-                font-size: 2.5rem;
-                font-weight: bold;
-                letter-spacing: 3px;
-                min-height: 80px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                flex-wrap: wrap;
-                gap: 5px;
+            .cloud-1::after {
+                width: 50px;
+                height: 50px;
+                top: -22px;
+                left: 92px;
             }
 
-            .letter {
-                display: inline-block;
-                transition: all 0.3s ease;
-                padding: 5px;
-                border-radius: 8px;
+            .cloud-2 {
+                width: 140px;
+                height: 44px;
+                top: 22%;
+                right: 8%;
+                animation-duration: 90s;
+                animation-delay: -30s;
             }
 
-            .letter.completed {
-                background: linear-gradient(45deg, #48bb78, #38a169);
-                color: white;
-                transform: scale(1.1);
-                box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+            .cloud-2::before {
+                width: 55px;
+                height: 55px;
+                top: -26px;
+                left: 22px;
             }
 
-            .letter.current {
-                background: linear-gradient(45deg, #ed8936, #dd6b20);
-                color: white;
-                animation: pulse 1s infinite;
-                transform: scale(1.2);
+            .cloud-2::after {
+                width: 40px;
+                height: 40px;
+                top: -18px;
+                left: 72px;
             }
 
-            @keyframes pulse {
-                0% {
-                    transform: scale(1.2);
-                }
-
-                50% {
-                    transform: scale(1.3);
-                }
-
-                100% {
-                    transform: scale(1.2);
-                }
-            }
-
-            .input-section {
-                margin-bottom: 30px;
-            }
-
-            .input-area {
-                width: 100%;
-                font-size: 2rem;
-                padding: 15px;
-                border: 3px solid #cbd5e0;
-                border-radius: 10px;
-                font-family: "Comic Relief", system-ui;
-                background: #f7fafc;
-                text-transform: uppercase;
-                letter-spacing: 2px;
-                text-align: center;
-            }
-
-            .input-area:focus {
-                outline: none;
-                border-color: #4299e1;
-                box-shadow: 0 0 10px rgba(66, 153, 225, 0.3);
-            }
-
-            .keyboard-helper {
-                background: #2d3748;
-                border-radius: 15px;
-                padding: 20px;
-                margin-top: 20px;
-            }
-
-            .keyboard-title {
-                color: white;
-                text-align: center;
-                margin-bottom: 15px;
-                font-size: 1.2rem;
-            }
-
-            .keyboard-row {
-                display: flex;
-                justify-content: center;
-                gap: 5px;
-                margin-bottom: 8px;
-            }
-
-            .key {
-                background: #4a5568;
-                color: white;
-                border: none;
-                border-radius: 8px;
-                padding: 12px;
-                font-size: 1.1rem;
-                font-weight: bold;
-                min-width: 45px;
-                cursor: pointer;
-                transition: all 0.3s ease;
-                font-family: "Comic Relief", system-ui;
-            }
-
-            .key:hover {
-                background: #718096;
-                transform: translateY(-2px);
-            }
-
-            .key.highlight {
-                background: linear-gradient(45deg, #f56565, #e53e3e);
-                animation: glow 1s infinite alternate;
-                transform: scale(1.2);
-                box-shadow: 0 0 20px rgba(245, 101, 101, 0.6);
-            }
-
-            .key.space {
-                min-width: 200px;
-            }
-
-            @keyframes glow {
+            @keyframes drift {
                 from {
-                    box-shadow: 0 0 20px rgba(245, 101, 101, 0.6);
+                    transform: translateX(-40px);
                 }
 
                 to {
-                    box-shadow: 0 0 30px rgba(245, 101, 101, 0.9);
+                    transform: translateX(40px);
                 }
             }
 
-            .controls {
-                text-align: center;
-                margin-top: 20px;
+            /* ── Cabecera ───────────────────────────────── */
+            .topbar {
+                max-width: 1100px;
+                margin: 0 auto 22px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
             }
 
-            .btn {
-                background: linear-gradient(45deg, #4299e1, #3182ce);
-                color: white;
-                border: none;
-                padding: 12px 24px;
+            .logo {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 2.4rem;
+                letter-spacing: 1px;
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
+            }
+
+            .logo .k1 { color: var(--coral); }
+            .logo .k2 { color: var(--sun-shadow); }
+            .logo .k3 { color: var(--grass); }
+            .logo .k4 { color: var(--blue); }
+            .logo .k5 { color: var(--grape); }
+            .logo .k6 { color: var(--coral); }
+            .logo .k7 { color: var(--grass); }
+
+            .logo small {
+                font-family: var(--font-body);
                 font-size: 1.1rem;
-                border-radius: 10px;
+                font-weight: 800;
+                color: var(--ink-soft);
+                letter-spacing: 0;
+            }
+
+            .star-chip {
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                box-shadow: 0 4px 0 var(--rim);
+                border-radius: 999px;
+                padding: 10px 22px;
+                font-family: var(--font-display);
+                font-size: 1.35rem;
+            }
+
+            /* ── Distribución ───────────────────────────── */
+            .layout {
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+
+            .card {
+                background: var(--paper);
+                border-radius: 28px;
+                box-shadow:
+                    0 12px 30px rgba(46, 42, 79, 0.12),
+                    0 4px 0 rgba(46, 42, 79, 0.05);
+                padding: 36px;
+            }
+
+            /* ── Zona de juego ──────────────────────────── */
+            .prompt-label {
+                text-align: center;
+                font-size: 1.3rem;
+                color: var(--ink-soft);
+                margin-bottom: 20px;
+            }
+
+            .sentence {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                min-height: calc(var(--tile) * 1.15);
+                margin-bottom: 26px;
+            }
+
+            .tile {
+                width: var(--tile);
+                height: calc(var(--tile) * 1.15);
+                display: grid;
+                place-items: center;
+                background: var(--paper);
+                border: 3px solid var(--tile-rim);
+                border-radius: 14px;
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: calc(var(--tile) * 0.55);
+                color: var(--ink-soft);
+                transition: transform 0.15s ease;
+            }
+
+            .tile.space {
+                width: calc(var(--tile) * 0.45);
+                background: transparent;
+                border-color: transparent;
+            }
+
+            .tile.done {
+                background: var(--grass);
+                border-color: var(--grass-shadow);
+                color: #fff;
+                animation: pop 0.3s ease;
+            }
+
+            .tile.space.done {
+                background: transparent;
+                border-color: transparent;
+            }
+
+            .tile.now {
+                background: var(--sun);
+                border-color: var(--sun-shadow);
+                color: var(--ink);
+                animation: bob 1s ease-in-out infinite;
+            }
+
+            .tile.shake {
+                animation: shake 0.3s ease;
+            }
+
+            @keyframes pop {
+                0% { transform: scale(0.7); }
+                60% { transform: scale(1.15); }
+                100% { transform: scale(1); }
+            }
+
+            @keyframes bob {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-7px); }
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-6px); }
+                75% { transform: translateX(6px); }
+            }
+
+            .progress-row {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                margin-bottom: 26px;
+            }
+
+            .track {
+                flex: 1;
+                height: 20px;
+                background: var(--panel);
+                border-radius: 999px;
+                overflow: hidden;
+            }
+
+            .fill {
+                height: 100%;
+                width: 0%;
+                background: linear-gradient(90deg, var(--grass), #7fd94f);
+                border-radius: 999px;
+                transition: width 0.25s ease;
+            }
+
+            .chip {
+                background: var(--panel);
+                border-radius: 999px;
+                padding: 8px 20px;
+                font-family: var(--font-display);
+                font-size: 1.15rem;
+                white-space: nowrap;
+            }
+
+            /* ── Teclado de juguete ─────────────────────── */
+            .keyboard {
+                background: var(--panel);
+                border-radius: 22px;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                margin-bottom: 26px;
+            }
+
+            .kb-row {
+                display: flex;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            .key {
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                box-shadow: 0 4px 0 var(--rim);
+                border-radius: 14px;
+                min-width: clamp(34px, 8vw, 60px);
+                padding: 12px 0;
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: clamp(1rem, 2.2vw, 1.4rem);
+                color: var(--ink);
                 cursor: pointer;
-                margin: 0 10px;
-                transition: all 0.3s ease;
-                font-family: "Roboto", sans-serif;
+                transition:
+                    transform 0.08s ease,
+                    box-shadow 0.08s ease;
             }
 
-            .btn:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
+            .key:active,
+            .key.pressed {
+                transform: translateY(4px);
+                box-shadow: 0 0 0 var(--rim);
             }
 
-            .progress {
-                text-align: center;
-                margin-top: 20px;
+            .key.space {
+                min-width: clamp(160px, 34vw, 320px);
+            }
+
+            .key.highlight {
+                background: var(--sun);
+                border-color: var(--sun-shadow);
+                box-shadow: 0 4px 0 var(--sun-shadow);
+                animation: bob 0.8s ease-in-out infinite;
+            }
+
+            .key:focus-visible,
+            .btn:focus-visible {
+                outline: 3px solid var(--blue);
+                outline-offset: 2px;
+            }
+
+            /* ── Botones ────────────────────────────────── */
+            .btn {
+                font-family: var(--font-display);
+                font-weight: 700;
                 font-size: 1.2rem;
-                color: #4a5568;
+                color: #fff;
+                border: none;
+                border-radius: 18px;
+                padding: 14px 26px;
+                cursor: pointer;
+                background: var(--btn-bg, var(--blue));
+                box-shadow: 0 4px 0 var(--btn-shadow, var(--blue-shadow));
+                transition:
+                    transform 0.08s ease,
+                    box-shadow 0.08s ease;
             }
 
-            .timer {
-                text-align: center;
-                margin-top: 15px;
-                font-size: 1.4rem;
-                color: #2d3748;
-                background: linear-gradient(45deg, #ffd89b, #19547b);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-                font-weight: bold;
+            .btn:active {
+                transform: translateY(4px);
+                box-shadow: 0 0 0 var(--btn-shadow, var(--blue-shadow));
             }
 
-            .time-record {
-                text-align: center;
-                margin-top: 10px;
-                font-size: 1rem;
-                color: #718096;
-                background: #f7fafc;
-                padding: 10px;
-                border-radius: 10px;
-                border: 2px solid #e2e8f0;
+            .btn-purple {
+                --btn-bg: var(--grape);
+                --btn-shadow: var(--grape-shadow);
             }
 
-            .celebration {
+            /* ── Celebración ────────────────────────────── */
+            .overlay {
                 position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: linear-gradient(45deg, #48bb78, #38a169);
-                color: white;
-                padding: 30px;
-                border-radius: 20px;
-                font-size: 2rem;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background: rgba(46, 42, 79, 0.4);
                 z-index: 1000;
-                text-align: center;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                padding: 20px;
+            }
+
+            .overlay[hidden] {
                 display: none;
             }
 
-            .history-title {
+            .celebration-card {
+                background: var(--paper);
+                border-radius: 28px;
+                padding: 36px 48px;
                 text-align: center;
-                color: #4a5568;
-                margin-bottom: 20px;
-                font-size: 1.5rem;
-                border-bottom: 3px solid #e2e8f0;
-                padding-bottom: 10px;
+                box-shadow: 0 20px 50px rgba(46, 42, 79, 0.35);
+                animation: pop 0.35s ease;
+                max-width: 90vw;
             }
 
-            .history-item {
-                background: linear-gradient(45deg, #f7fafc, #edf2f7);
-                border: 2px solid #e2e8f0;
-                border-radius: 15px;
-                padding: 15px;
-                margin-bottom: 15px;
-                transition: all 0.3s ease;
-            }
-
-            .history-item:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            }
-
-            .history-sentence {
-                font-size: 1.1rem;
-                font-weight: bold;
-                color: #2d3748;
+            .celebration-stars {
+                font-size: 3rem;
                 margin-bottom: 8px;
-                text-align: center;
             }
 
-            .history-time {
-                font-size: 0.9rem;
-                color: #718096;
-                text-align: center;
-                background: linear-gradient(45deg, #4299e1, #3182ce);
-                color: white;
-                padding: 5px 10px;
-                border-radius: 20px;
-                display: inline-block;
+            .celebration-text {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 2rem;
+                margin-bottom: 6px;
             }
 
-            .history-empty {
-                text-align: center;
-                color: #a0aec0;
-                font-style: italic;
-                margin-top: 50px;
+            .celebration-sub {
+                color: var(--ink-soft);
+                font-size: 1.1rem;
+                margin-bottom: 16px;
             }
 
-            @media (max-width: 1200px) {
-                .main-container {
-                    flex-direction: column;
+            .confetti-piece {
+                position: fixed;
+                top: -20px;
+                width: 10px;
+                height: 16px;
+                border-radius: 3px;
+                z-index: 1200;
+                animation: fall linear forwards;
+                pointer-events: none;
+            }
+
+            @keyframes fall {
+                to {
+                    transform: translateY(110vh) rotate(720deg);
+                }
+            }
+
+            /* ── Pie ────────────────────────────────────── */
+            .ai-footer {
+                position: fixed;
+                bottom: 12px;
+                right: 16px;
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                color: var(--ink-soft);
+                padding: 6px 14px;
+                border-radius: 999px;
+                font-size: 0.75rem;
+                font-weight: 800;
+            }
+
+            @media (max-width: 980px) {
+                .card {
+                    padding: 24px;
                 }
 
-                .history-container {
-                    max-height: 300px;
+                .logo {
+                    font-size: 1.6rem;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
                 }
             }
         </style>
     </head>
 
     <body>
-        <div class="main-container">
-            <div class="container">
-                <h1>🌟 Práctica de Escritura 🌟</h1>
+        <div class="cloud cloud-1" aria-hidden="true"></div>
+        <div class="cloud cloud-2" aria-hidden="true"></div>
 
-                <div class="sentence-display" id="sentenceDisplay"></div>
-
-                <div class="input-section">
-                    <input
-                        type="text"
-                        class="input-area"
-                        id="inputArea"
-                        placeholder="Escribe aquí..."
-                        autocomplete="off"
-                    />
-                </div>
-
-                <div class="keyboard-helper">
-                    <div class="keyboard-title">🎯 Encuentra esta tecla:</div>
-                    <div class="keyboard-row">
-                        <button class="key" data-key="Q">Q</button>
-                        <button class="key" data-key="W">W</button>
-                        <button class="key" data-key="E">E</button>
-                        <button class="key" data-key="R">R</button>
-                        <button class="key" data-key="T">T</button>
-                        <button class="key" data-key="Y">Y</button>
-                        <button class="key" data-key="U">U</button>
-                        <button class="key" data-key="I">I</button>
-                        <button class="key" data-key="O">O</button>
-                        <button class="key" data-key="P">P</button>
-                        <button class="key" data-key="P">[</button>
-                        <button class="key" data-key="P">]</button>
-                    </div>
-                    <div class="keyboard-row">
-                        <button class="key" data-key="A">A</button>
-                        <button class="key" data-key="S">S</button>
-                        <button class="key" data-key="D">D</button>
-                        <button class="key" data-key="F">F</button>
-                        <button class="key" data-key="G">G</button>
-                        <button class="key" data-key="H">H</button>
-                        <button class="key" data-key="J">J</button>
-                        <button class="key" data-key="K">K</button>
-                        <button class="key" data-key="L">L</button>
-                        <button class="key" data-key="K">;</button>
-                        <button class="key" data-key="L">'</button>
-                    </div>
-                    <div class="keyboard-row">
-                        <button class="key" data-key="Z">Z</button>
-                        <button class="key" data-key="X">X</button>
-                        <button class="key" data-key="C">C</button>
-                        <button class="key" data-key="V">V</button>
-                        <button class="key" data-key="B">B</button>
-                        <button class="key" data-key="N">N</button>
-                        <button class="key" data-key="M">M</button>
-                        <button class="key" data-key="M">,</button>
-                        <button class="key" data-key="M">.</button>
-                        <button class="key" data-key="M">/</button>
-                    </div>
-                    <div class="keyboard-row">
-                        <button class="key space" data-key=" ">ESPACIO</button>
-                    </div>
-                </div>
-
-                <div class="controls">
-                    <button class="btn" onclick="newSentence()"
-                        >📝 Nueva Oración</button
-                    >
-                    <button class="btn" onclick="resetProgress()"
-                        >🔄 Reiniciar</button
-                    >
-                    <button class="btn" onclick="speakSentence()"
-                        >🔊 Repetir Frase</button
-                    >
-                </div>
-
-                <div class="progress" id="progress">¡Empieza a escribir!</div>
-                <div class="timer" id="timer">00:00</div>
-                <div class="time-record" id="timeRecord">
-                    Tiempo transcurrido: 0 segundos
-                </div>
+        <header class="topbar">
+            <div class="logo">
+                <span
+                    ><span class="k1">K</span><span class="k2">e</span><span
+                        class="k3">y</span
+                    ><span class="k4">l</span><span class="k5">a</span><span
+                        class="k6">n</span
+                    ><span class="k7">d</span></span
+                >
+                <small>práctica de escritura</small>
             </div>
+            <div class="star-chip" id="starChip" title="Estrellas ganadas">
+                ⭐ 0
+            </div>
+        </header>
 
-            <div class="history-container">
-                <div class="history-title">📋 Frases Completadas</div>
-                <div id="historyList">
-                    <div class="history-empty">
-                        ¡Completa tu primera frase para verla aquí!
+        <main class="layout">
+            <section class="card game">
+                <p class="prompt-label" id="promptLabel">
+                    Escribe la frase 👇
+                </p>
+
+                <div class="sentence" id="sentenceDisplay"></div>
+
+                <div class="progress-row">
+                    <div class="track">
+                        <div class="fill" id="progressFill"></div>
                     </div>
+                    <div
+                        class="chip"
+                        id="remainingChip"
+                        title="Frases que quedan por escribir"
+                    >
+                        📚 Quedan 0 frases
+                    </div>
+                    <div class="chip" id="timer">⏱ 0:00</div>
                 </div>
+
+                <div class="keyboard" id="keyboard" aria-label="Teclado de ayuda">
+                </div>
+
+            </section>
+        </main>
+
+        <div class="overlay" id="celebration" hidden>
+            <div class="celebration-card">
+                <div class="celebration-stars" id="celebStars">⭐⭐⭐</div>
+                <div class="celebration-text" id="celebText">¡Muy bien!</div>
+                <div class="celebration-sub" id="celebSub"></div>
+                <button
+                    class="btn btn-purple"
+                    id="btnPlayAgain"
+                    type="button"
+                    hidden>🔄 Jugar otra vez</button
+                >
             </div>
         </div>
 
-        <div class="celebration" id="celebration">
-            🎉 ¡Excelente trabajo! 🎉<br />
-            <small>¡Has completado la oración!</small>
-        </div>
+        <footer class="ai-footer">Desarrollado con asistencia de IA 🤖</footer>
 
-        <script>
-            const sentences = [
-                "EL GATO COME",
-                "ME GUSTA JUGAR",
+        <script is:inline>
+            /* ── Datos ──────────────────────────────────── */
+            const SENTENCES = [
                 "EL SOL BRILLA",
-                "MAMA ME AMA",
+                "MAMÁ ME AMA",
+                "EL PEZ NADA",
+                "PAPÁ COCINA",
+                "EL GATO COME",
+                "LEO UN LIBRO",
                 "VOY AL PARQUE",
+                "ME GUSTA JUGAR",
                 "TENGO UN PERRO",
                 "LA CASA ES AZUL",
-                "COMO FRUTAS",
-                "LEO UN LIBRO",
-                "JUEGO CON PELOTAS",
+                "EL NIÑO SONRÍE",
+                "COMO FRUTAS RICAS",
+                "LA LUNA SALE DE NOCHE",
+                "JUEGO CON MI PELOTA",
+                "MI PERRO MUEVE LA COLA",
+                "LAS ESTRELLAS SON AMARILLAS",
             ];
 
+            const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
+            const STARS_KEY = "keyland_stars_v1";
+
+            /* ── Estado ─────────────────────────────────── */
+            let queue = [...SENTENCES].sort((a, b) => a.length - b.length);
+            let queueIndex = 0;
             let currentSentence = "";
-            let currentPosition = 0;
-            let userInput = "";
-            let startTime = 0;
-            let timer = null;
-            let completedSentences = []; // Array para almacenar frases completadas
-            let availableSentences = [...sentences]; // Copia de las frases disponibles
+            let pos = 0;
+            let locked = false;
+            let timerStart = null;
+            let timerInterval = null;
+            let sessionStars = 0;
+            let completedCount = 0;
 
-            const sentenceDisplay = document.getElementById("sentenceDisplay");
-            const inputArea = document.getElementById("inputArea");
-            const progress = document.getElementById("progress");
-            const celebration = document.getElementById("celebration");
-            const timerDisplay = document.getElementById("timer");
-            const timeRecord = document.getElementById("timeRecord");
-            const historyList = document.getElementById("historyList");
+            const $ = (id) => document.getElementById(id);
+            const sentenceDisplay = $("sentenceDisplay");
+            const progressFill = $("progressFill");
+            const timerEl = $("timer");
+            const remainingChip = $("remainingChip");
+            const starChip = $("starChip");
+            const celebration = $("celebration");
+            const celebStars = $("celebStars");
+            const celebText = $("celebText");
+            const celebSub = $("celebSub");
+            const btnPlayAgain = $("btnPlayAgain");
+            const keyboardEl = $("keyboard");
 
-            function initializeApp() {
-                // Cargar las voces disponibles
-                if ("speechSynthesis" in window) {
-                    // Las voces pueden no estar disponibles inmediatamente
-                    speechSynthesis.addEventListener("voiceschanged", () => {
-                        console.log("Voces cargadas");
-                    });
+            /* ── Utilidades ─────────────────────────────── */
+            // Letra base: quita tildes (Á→A) pero conserva la Ñ.
+            function base(ch) {
+                if (ch === "Ñ") return "Ñ";
+                return ch
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "");
+            }
+
+            function loadStars() {
+                try {
+                    const stored = localStorage.getItem(STARS_KEY);
+                    if (stored !== null) return Number(stored) || 0;
+                    // migración: suma las estrellas del historial antiguo
+                    const old =
+                        JSON.parse(
+                            localStorage.getItem("keyland_history_v1"),
+                        ) || [];
+                    return old.reduce(
+                        (sum, item) => sum + (item.stars || 0),
+                        0,
+                    );
+                } catch {
+                    return 0;
                 }
+            }
 
-                newSentence();
-                inputArea.addEventListener("input", handleInput);
-                inputArea.addEventListener("keydown", preventBackspace);
+            let totalStars = loadStars();
 
-                // Hacer clic en las teclas del teclado virtual
-                document.querySelectorAll(".key").forEach((key) => {
-                    key.addEventListener("click", () => {
-                        const letter = key.dataset.key;
-                        simulateKeyPress(letter);
-                    });
+            function saveStars() {
+                try {
+                    localStorage.setItem(STARS_KEY, String(totalStars));
+                } catch {
+                    /* modo privado: seguimos sin persistir */
+                }
+            }
+
+            function updateStarChip() {
+                starChip.textContent = `⭐ ${totalStars}`;
+            }
+
+            /* ── Teclado virtual ────────────────────────── */
+            function buildKeyboard() {
+                KB_ROWS.forEach((row) => {
+                    const rowEl = document.createElement("div");
+                    rowEl.className = "kb-row";
+                    for (const letter of row) {
+                        rowEl.appendChild(makeKey(letter, letter));
+                    }
+                    keyboardEl.appendChild(rowEl);
                 });
-
-                // Enfocar la caja de texto al iniciar
-                setTimeout(() => {
-                    inputArea.focus();
-                }, 1500);
+                const spaceRow = document.createElement("div");
+                spaceRow.className = "kb-row";
+                const spaceKey = makeKey(" ", "ESPACIO");
+                spaceKey.classList.add("space");
+                spaceRow.appendChild(spaceKey);
+                keyboardEl.appendChild(spaceRow);
             }
 
-            function newSentence() {
-                // Si no hay frases disponibles, mostrar mensaje de finalización
-                if (availableSentences.length === 0) {
-                    showAllCompletedMessage();
-                    return;
-                }
+            function makeKey(value, label) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "key";
+                btn.dataset.key = value;
+                btn.textContent = label;
+                btn.addEventListener("click", () => {
+                    btn.blur();
+                    handleKey(value);
+                });
+                return btn;
+            }
 
-                // Seleccionar una frase aleatoria de las disponibles
-                const randomIndex = Math.floor(
-                    Math.random() * availableSentences.length,
+            function flashKey(letter) {
+                const keyEl = keyboardEl.querySelector(
+                    `[data-key="${letter}"]`,
                 );
-                currentSentence = availableSentences[randomIndex];
-
-                currentPosition = 0;
-                userInput = "";
-                inputArea.value = "";
-                displaySentence();
-                updateKeyboardHighlight();
-                updateProgress();
-                speakSentence();
-
-                // Enfocar automáticamente la caja de texto
-                setTimeout(() => {
-                    inputArea.focus();
-                }, 1000); // Esperar un poco para que termine de hablar la frase
-
-                startTime = Date.now();
-                if (timer) {
-                    clearInterval(timer);
-                }
-                timer = setInterval(updateTimer, 100);
-            }
-
-            function speakSentence() {
-                if ("speechSynthesis" in window) {
-                    const utterance = new SpeechSynthesisUtterance(
-                        currentSentence,
-                    );
-                    utterance.rate = 0.7; // Velocidad más lenta
-                    utterance.pitch = 1.3; // Tono más agudo para voz infantil
-                    utterance.volume = 0.8;
-
-                    // Intentar encontrar una voz femenina o infantil
-                    const voices = speechSynthesis.getVoices();
-                    const childVoice = voices.find(
-                        (voice) =>
-                            voice.name.includes("child") ||
-                            voice.name.includes("niña") ||
-                            voice.name.includes("niño") ||
-                            (voice.gender === "female" &&
-                                voice.lang.startsWith("es")),
-                    );
-
-                    if (childVoice) {
-                        utterance.voice = childVoice;
-                    } else {
-                        // Buscar cualquier voz en español
-                        const spanishVoice = voices.find((voice) =>
-                            voice.lang.startsWith("es"),
-                        );
-                        if (spanishVoice) {
-                            utterance.voice = spanishVoice;
-                        }
-                    }
-
-                    speechSynthesis.speak(utterance);
-                }
-            }
-
-            function speakCelebration() {
-                if ("speechSynthesis" in window) {
-                    const messages = [
-                        "¡Muy bien! ¡Excelente trabajo!",
-                        "¡Fantástico! ¡Lo hiciste genial!",
-                        "¡Increíble! ¡Eres muy inteligente!",
-                        "¡Perfecto! ¡Sigue así!",
-                        "¡Bravo! ¡Qué bien escribes!",
-                    ];
-
-                    const randomMessage =
-                        messages[Math.floor(Math.random() * messages.length)];
-                    const utterance = new SpeechSynthesisUtterance(
-                        randomMessage,
-                    );
-                    utterance.rate = 0.8;
-                    utterance.pitch = 1.4; // Tono más agudo para sonar más infantil
-                    utterance.volume = 0.9;
-
-                    // Usar la misma configuración de voz que para las oraciones
-                    const voices = speechSynthesis.getVoices();
-                    const childVoice = voices.find(
-                        (voice) =>
-                            voice.name.includes("child") ||
-                            voice.name.includes("niña") ||
-                            voice.name.includes("niño") ||
-                            (voice.gender === "female" &&
-                                voice.lang.startsWith("es")),
-                    );
-
-                    if (childVoice) {
-                        utterance.voice = childVoice;
-                    } else {
-                        const spanishVoice = voices.find((voice) =>
-                            voice.lang.startsWith("es"),
-                        );
-                        if (spanishVoice) {
-                            utterance.voice = spanishVoice;
-                        }
-                    }
-
-                    speechSynthesis.speak(utterance);
-                }
-            }
-
-            function speakCurrentLetter() {
-                if (
-                    "speechSynthesis" in window &&
-                    currentPosition < currentSentence.length
-                ) {
-                    const currentLetter = currentSentence[currentPosition];
-                    let letterToSpeak = currentLetter.toLowerCase();
-
-                    // Pronunciar "espacio" en lugar del carácter de espacio
-                    if (currentLetter === " ") {
-                        letterToSpeak = "espacio";
-                    }
-
-                    const utterance = new SpeechSynthesisUtterance(
-                        letterToSpeak,
-                    );
-                    utterance.rate = 0.6; // Más lento para las letras
-                    utterance.pitch = 1.2;
-                    utterance.volume = 0.7;
-
-                    // Usar la misma configuración de voz
-                    const voices = speechSynthesis.getVoices();
-                    const childVoice = voices.find(
-                        (voice) =>
-                            voice.name.includes("child") ||
-                            voice.name.includes("niña") ||
-                            voice.name.includes("niño") ||
-                            (voice.gender === "female" &&
-                                voice.lang.startsWith("es")),
-                    );
-
-                    if (childVoice) {
-                        utterance.voice = childVoice;
-                    } else {
-                        const spanishVoice = voices.find((voice) =>
-                            voice.lang.startsWith("es"),
-                        );
-                        if (spanishVoice) {
-                            utterance.voice = spanishVoice;
-                        }
-                    }
-
-                    speechSynthesis.speak(utterance);
-                }
-            }
-
-            function displaySentence() {
-                sentenceDisplay.innerHTML = "";
-
-                for (let i = 0; i < currentSentence.length; i++) {
-                    const span = document.createElement("span");
-                    span.textContent = currentSentence[i];
-                    span.className = "letter";
-
-                    if (i < currentPosition) {
-                        span.classList.add("completed");
-                    } else if (i === currentPosition) {
-                        span.classList.add("current");
-                    }
-
-                    sentenceDisplay.appendChild(span);
-                }
-            }
-
-            function handleInput(event) {
-                const input = event.target.value.toUpperCase();
-
-                // Solo permitir caracteres que coincidan con la oración
-                let validInput = "";
-                for (
-                    let i = 0;
-                    i < input.length && i < currentSentence.length;
-                    i++
-                ) {
-                    if (input[i] === currentSentence[i]) {
-                        validInput += input[i];
-                    } else {
-                        break;
-                    }
-                }
-
-                event.target.value = validInput;
-                userInput = validInput;
-                const previousPosition = currentPosition;
-                currentPosition = validInput.length;
-
-                displaySentence();
-                updateKeyboardHighlight();
-                updateProgress();
-
-                // Decir la nueva letra cuando cambie de posición
-                if (
-                    currentPosition > previousPosition &&
-                    currentPosition < currentSentence.length
-                ) {
-                    speakCurrentLetter();
-                }
-
-                // Verificar si se completó la oración
-                if (currentPosition === currentSentence.length) {
-                    stopTimer();
-                    showCelebration();
-                    // Automáticamente mostrar nueva frase después de un delay
-                    setTimeout(() => {
-                        newSentence();
-                    }, 4000); // 4 segundos para dar tiempo a la celebración
-                }
-            }
-
-            function preventBackspace(event) {
-                // Prevenir retroceso para mantener el progreso
-                if (event.key === "Backspace") {
-                    event.preventDefault();
-                }
-            }
-
-            function simulateKeyPress(letter) {
-                if (
-                    currentPosition < currentSentence.length &&
-                    letter === currentSentence[currentPosition]
-                ) {
-                    inputArea.value += letter;
-                    handleInput({ target: inputArea });
-                }
+                if (!keyEl) return;
+                keyEl.classList.add("pressed");
+                setTimeout(() => keyEl.classList.remove("pressed"), 120);
             }
 
             function updateKeyboardHighlight() {
-                // Remover highlight anterior
-                document.querySelectorAll(".key").forEach((key) => {
-                    key.classList.remove("highlight");
-                });
-
-                // Añadir highlight a la tecla actual
-                if (currentPosition < currentSentence.length) {
-                    const currentLetter = currentSentence[currentPosition];
-                    const targetKey = document.querySelector(
-                        `[data-key="${currentLetter}"]`,
+                keyboardEl
+                    .querySelectorAll(".key.highlight")
+                    .forEach((k) => k.classList.remove("highlight"));
+                if (pos < currentSentence.length) {
+                    const letter = base(currentSentence[pos]);
+                    const keyEl = keyboardEl.querySelector(
+                        `[data-key="${letter}"]`,
                     );
-                    if (targetKey) {
-                        targetKey.classList.add("highlight");
-                    }
+                    if (keyEl) keyEl.classList.add("highlight");
                 }
             }
 
-            function updateProgress() {
-                if (currentPosition === 0) {
-                    progress.textContent = "¡Empieza a escribir!";
-                } else if (currentPosition === currentSentence.length) {
-                    progress.textContent = "🎉 ¡Completado! 🎉";
-                } else {
-                    const percentage = Math.round(
-                        (currentPosition / currentSentence.length) * 100,
-                    );
-                    progress.textContent = `Progreso: ${currentPosition}/${currentSentence.length} letras (${percentage}%)`;
+            /* ── Frase ──────────────────────────────────── */
+            function renderSentence() {
+                sentenceDisplay.innerHTML = "";
+                for (let i = 0; i < currentSentence.length; i++) {
+                    const ch = currentSentence[i];
+                    const tile = document.createElement("span");
+                    tile.className = "tile";
+                    tile.textContent = ch === " " ? "" : ch;
+                    if (ch === " ") tile.classList.add("space");
+                    if (i < pos) tile.classList.add("done");
+                    else if (i === pos) tile.classList.add("now");
+                    sentenceDisplay.appendChild(tile);
                 }
+                progressFill.style.width = `${(pos / currentSentence.length) * 100}%`;
             }
 
-            function updateTimer() {
-                const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-                const minutes = Math.floor(elapsedTime / 60);
-                const seconds = elapsedTime % 60;
-                timerDisplay.textContent = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-                timeRecord.textContent = `Tiempo transcurrido: ${elapsedTime} segundos`;
+            // Cuenta la frase actual, así baja …3, 2, 1 y nunca marca 0 en juego.
+            function updateRemaining(left = queue.length - queueIndex) {
+                remainingChip.textContent = `📚 ${left === 1 ? "Queda 1 frase" : `Quedan ${left} frases`}`;
+            }
+
+            function startSentence(index) {
+                queueIndex = index;
+                currentSentence = queue[queueIndex];
+                pos = 0;
+                locked = false;
+                stopTimer();
+                timerStart = null;
+                timerEl.textContent = "⏱ 0:00";
+                // vuelta a 0 sin animar la barra hacia atrás
+                progressFill.style.transition = "none";
+                renderSentence();
+                void progressFill.offsetWidth;
+                progressFill.style.transition = "";
+                updateKeyboardHighlight();
+                updateRemaining();
+            }
+
+            /* ── Cronómetro ─────────────────────────────── */
+            function startTimer() {
+                timerStart = Date.now();
+                timerInterval = setInterval(() => {
+                    const s = Math.floor((Date.now() - timerStart) / 1000);
+                    const m = Math.floor(s / 60);
+                    timerEl.textContent = `⏱ ${m}:${String(s % 60).padStart(2, "0")}`;
+                }, 250);
             }
 
             function stopTimer() {
-                if (timer) {
-                    clearInterval(timer);
-                    timer = null;
-                }
-                const finalTime = Math.floor((Date.now() - startTime) / 1000);
-                timeRecord.textContent = `¡Completado en ${finalTime} segundos! 🎉`;
-
-                // Agregar la frase completada al historial
-                addToHistory(currentSentence, finalTime);
-
-                // Remover la frase del array de disponibles
-                const sentenceIndex =
-                    availableSentences.indexOf(currentSentence);
-                if (sentenceIndex > -1) {
-                    availableSentences.splice(sentenceIndex, 1);
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
                 }
             }
 
-            function showCelebration() {
-                celebration.style.display = "block";
-                speakCelebration(); // Agregar felicitación hablada
-                setTimeout(() => {
-                    celebration.style.display = "none";
-                }, 3000);
+            /* ── Entrada ────────────────────────────────── */
+            function handleKey(raw) {
+                if (locked || !currentSentence) return;
+                if (raw.length !== 1) return;
+                const typed = base(raw.toUpperCase());
+                if (!/^[A-ZÑ ]$/.test(typed)) return;
+
+                flashKey(typed);
+                const expected = base(currentSentence[pos]);
+
+                if (typed === expected) {
+                    accept();
+                } else {
+                    reject();
+                }
             }
 
-            function resetProgress() {
-                currentPosition = 0;
-                userInput = "";
-                inputArea.value = "";
-                displaySentence();
+            function accept() {
+                if (timerStart === null) startTimer();
+                pos++;
+                renderSentence();
                 updateKeyboardHighlight();
-                updateProgress();
 
-                // Reiniciar el timer
-                startTime = Date.now();
-                if (timer) {
-                    clearInterval(timer);
+                if (pos === currentSentence.length) complete();
+            }
+
+            function reject() {
+                const tile = sentenceDisplay.querySelector(".tile.now");
+                if (tile) {
+                    tile.classList.remove("shake");
+                    // reinicia la animación aunque lleguen errores seguidos
+                    void tile.offsetWidth;
+                    tile.classList.add("shake");
                 }
-                timer = setInterval(updateTimer, 100);
             }
 
-            function addToHistory(sentence, time) {
-                completedSentences.push({ sentence, time, date: new Date() });
-                updateHistoryDisplay();
+            /* ── Completar frase ────────────────────────── */
+            function starsForTime(seconds) {
+                const perLetter = seconds / currentSentence.length;
+                if (perLetter < 1.3) return 3;
+                if (perLetter < 2.6) return 2;
+                return 1;
             }
 
-            function updateHistoryDisplay() {
-                if (completedSentences.length === 0) {
-                    historyList.innerHTML =
-                        '<div class="history-empty">¡Completa tu primera frase para verla aquí!</div>';
+            function complete() {
+                locked = true;
+                stopTimer();
+                const seconds = timerStart
+                    ? Math.max(1, Math.round((Date.now() - timerStart) / 1000))
+                    : 0;
+                const stars = starsForTime(seconds);
+                sessionStars += stars;
+                completedCount++;
+                totalStars += stars;
+                saveStars();
+                updateStarChip();
+
+                launchConfetti();
+                showCelebration(stars, seconds);
+
+                setTimeout(() => {
+                    celebration.hidden = true;
+                    if (queueIndex + 1 < queue.length) {
+                        startSentence(queueIndex + 1);
+                    } else {
+                        showFinale();
+                    }
+                }, 3500);
+            }
+
+            function showCelebration(stars, seconds) {
+                celebStars.textContent = "⭐".repeat(stars);
+                celebText.textContent = "¡Muy bien!";
+                celebSub.textContent = `Frase completada en ${seconds} ${seconds === 1 ? "segundo" : "segundos"}`;
+                btnPlayAgain.hidden = true;
+                celebration.hidden = false;
+            }
+
+            function showFinale() {
+                locked = true;
+                stopTimer();
+                updateRemaining(0);
+                // Saltar también agota la cola, así que el final no siempre
+                // significa haberlas escrito todas.
+                const allDone = completedCount === SENTENCES.length;
+                celebStars.textContent = completedCount > 0 ? "🏆" : "👋";
+                celebText.textContent = allDone
+                    ? "¡Completaste todas las frases!"
+                    : "¡Se acabaron las frases!";
+                celebSub.textContent =
+                    completedCount > 0
+                        ? `Ganaste ${sessionStars} ${sessionStars === 1 ? "estrella" : "estrellas"} escribiendo ${completedCount} ${completedCount === 1 ? "frase" : "frases"}.`
+                        : "¿Jugamos otra vez y las escribimos?";
+                btnPlayAgain.hidden = false;
+                celebration.hidden = false;
+            }
+
+            function launchConfetti() {
+                if (
+                    window.matchMedia("(prefers-reduced-motion: reduce)")
+                        .matches
+                )
                     return;
+                const colors = [
+                    "#ff6b6b",
+                    "#ffc53d",
+                    "#3fbf66",
+                    "#3fa7f5",
+                    "#8f6bf2",
+                ];
+                for (let i = 0; i < 60; i++) {
+                    const piece = document.createElement("div");
+                    piece.className = "confetti-piece";
+                    piece.style.left = `${Math.random() * 100}vw`;
+                    piece.style.background =
+                        colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+                    piece.style.animationDelay = `${Math.random() * 0.6}s`;
+                    piece.addEventListener("animationend", () =>
+                        piece.remove(),
+                    );
+                    document.body.appendChild(piece);
                 }
-
-                historyList.innerHTML = "";
-                completedSentences.forEach((item, index) => {
-                    const historyItem = document.createElement("div");
-                    historyItem.className = "history-item";
-                    historyItem.innerHTML = `
-                    <div class="history-sentence">${item.sentence}</div>
-                    <div class="history-time">⏱️ ${item.time} segundos</div>
-                `;
-                    historyList.appendChild(historyItem);
-                });
             }
 
-            function showAllCompletedMessage() {
-                sentenceDisplay.innerHTML =
-                    '<span style="color: #48bb78; font-size: 1.8rem;">🎉 ¡Has completado todas las frases! 🎉</span>';
-                timeRecord.textContent = `¡Felicitaciones! Completaste ${completedSentences.length} frases.`;
+            /* ── Controles ──────────────────────────────── */
+            btnPlayAgain.addEventListener("click", () => {
+                queue = [...SENTENCES].sort((a, b) => a.length - b.length);
+                sessionStars = 0;
+                completedCount = 0;
+                celebration.hidden = true;
+                startSentence(0);
+            });
 
-                // Agregar botón para reiniciar todo
-                const resetAllBtn = document.createElement("button");
-                resetAllBtn.className = "btn";
-                resetAllBtn.textContent = "🔄 Empezar de Nuevo";
-                resetAllBtn.onclick = resetAllProgress;
+            document.addEventListener("keydown", (e) => {
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+                if (e.key === " ") e.preventDefault();
+                if (e.key.length === 1) handleKey(e.key);
+            });
 
-                // Limpiar controles existentes y agregar el nuevo botón
-                const controls = document.querySelector(".controls");
-                controls.innerHTML = "";
-                controls.appendChild(resetAllBtn);
-            }
-
-            function resetAllProgress() {
-                // Resetear todas las variables
-                completedSentences = [];
-                availableSentences = [...sentences];
-
-                // Restaurar controles originales
-                const controls = document.querySelector(".controls");
-                controls.innerHTML = `
-                <button class="btn" onclick="newSentence()">📝 Nueva Oración</button>
-                <button class="btn" onclick="resetProgress()">🔄 Reiniciar</button>
-                <button class="btn" onclick="speakSentence()">🔊 Repetir Frase</button>
-            `;
-
-                // Limpiar historial
-                updateHistoryDisplay();
-
-                // Limpiar timer
-                if (timer) {
-                    clearInterval(timer);
-                    timer = null;
-                }
-
-                // Empezar nueva sesión
-                newSentence();
-            }
-
-            // Inicializar la aplicación
-            initializeApp();
+            /* ── Inicio ─────────────────────────────────── */
+            buildKeyboard();
+            updateStarChip();
+            startSentence(0);
         </script>
-        <footer style="position: fixed; bottom: 10px; right: 20px; background: linear-gradient(45deg, #4299e1, #3182ce); color: white; padding: 8px 12px; border-radius: 10px; font-size: 12px; box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4); font-family: 'Comic Relief', system-ui; font-weight: 700;">
-            Desarrollado con asistencia de IA 🤖
-        </footer>
     </body>
 </html>
