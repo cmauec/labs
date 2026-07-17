@@ -562,6 +562,9 @@
 
             const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
             const STARS_KEY = "keyland_stars_v1";
+            const TILE_MAX = 72;
+            // Por debajo de este tamaño la frase puede partirse en dos líneas.
+            const TILE_MIN = 28;
 
             /* ── Estado ─────────────────────────────────── */
             let queue = [...SENTENCES].sort((a, b) => a.length - b.length);
@@ -682,6 +685,27 @@
             }
 
             /* ── Frase ──────────────────────────────────── */
+            // Encoge las casillas justo lo necesario para que la frase
+            // entera quepa en una sola línea.
+            function fitTiles() {
+                if (!currentSentence) return;
+                const gap =
+                    parseFloat(getComputedStyle(sentenceDisplay).gap) || 8;
+                let units = 0;
+                for (const ch of currentSentence) {
+                    // .tile.space mide 0.45 casillas
+                    units += ch === " " ? 0.45 : 1;
+                }
+                const available =
+                    sentenceDisplay.clientWidth -
+                    gap * (currentSentence.length - 1);
+                const size = Math.max(
+                    TILE_MIN,
+                    Math.min(TILE_MAX, Math.floor(available / units)),
+                );
+                sentenceDisplay.style.setProperty("--tile", `${size}px`);
+            }
+
             function renderSentence() {
                 sentenceDisplay.innerHTML = "";
                 for (let i = 0; i < currentSentence.length; i++) {
@@ -719,6 +743,7 @@
                 stopTimer();
                 timerStart = null;
                 timerEl.textContent = "⏱ 0:00";
+                fitTiles();
                 renderSentence();
                 // al reiniciar la partida vuelve a 0 sin animar hacia atrás
                 setProgress(queueIndex, queueIndex > 0);
@@ -877,6 +902,8 @@
                 celebration.hidden = true;
                 startSentence(0);
             });
+
+            window.addEventListener("resize", fitTiles);
 
             document.addEventListener("keydown", (e) => {
                 if (e.metaKey || e.ctrlKey || e.altKey) return;
