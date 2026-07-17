@@ -1,11 +1,13 @@
 ---
-import sentencesRaw from "../data/keyland-sentences.txt?raw";
+import missionsData from "../data/keyland-missions.json";
 
-// Una frase por fila; se ignoran filas vacías y espacios sobrantes.
-const sentences = sentencesRaw
-    .split(/\r?\n/)
-    .map((line) => line.trim().toUpperCase())
-    .filter(Boolean);
+// Normaliza las frases de cada misión: mayúsculas y sin filas vacías.
+const missions = missionsData.map((mission) => ({
+    ...mission,
+    sentences: mission.sentences
+        .map((sentence) => sentence.trim().toUpperCase())
+        .filter(Boolean),
+}));
 ---
 
 <!doctype html>
@@ -143,6 +145,7 @@ const sentences = sentencesRaw
                 align-items: center;
                 justify-content: space-between;
                 gap: 12px;
+                flex-wrap: wrap;
             }
 
             .logo {
@@ -171,6 +174,11 @@ const sentences = sentencesRaw
                 letter-spacing: 0;
             }
 
+            .chips {
+                display: flex;
+                gap: 10px;
+            }
+
             .star-chip {
                 background: var(--paper);
                 border: 2px solid var(--rim);
@@ -178,7 +186,8 @@ const sentences = sentencesRaw
                 border-radius: 999px;
                 padding: 10px 22px;
                 font-family: var(--font-display);
-                font-size: 1.35rem;
+                font-size: 1.2rem;
+                white-space: nowrap;
             }
 
             /* ── Distribución ───────────────────────────── */
@@ -196,7 +205,122 @@ const sentences = sentencesRaw
                 padding: 36px;
             }
 
+            /* ── Home de misiones ───────────────────────── */
+            .home-title {
+                font-family: var(--font-display);
+                font-size: 1.7rem;
+                text-align: center;
+                margin-bottom: 6px;
+            }
+
+            .home-sub {
+                text-align: center;
+                color: var(--ink-soft);
+                margin-bottom: 24px;
+            }
+
+            .mission-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 18px;
+            }
+
+            .mission-card {
+                font: inherit;
+                background: var(--paper);
+                border: 3px solid var(--rim);
+                box-shadow: 0 6px 0 var(--rim);
+                border-radius: 24px;
+                padding: 22px;
+                text-align: left;
+                color: var(--ink);
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                cursor: pointer;
+                transition:
+                    transform 0.12s ease,
+                    box-shadow 0.12s ease;
+            }
+
+            .mission-card:hover {
+                transform: translateY(-3px);
+            }
+
+            .mission-card:active {
+                transform: translateY(2px);
+                box-shadow: 0 2px 0 var(--rim);
+            }
+
+            .mission-card:focus-visible {
+                outline: 3px solid var(--blue);
+                outline-offset: 2px;
+            }
+
+            .mission-card.completed {
+                border-color: var(--grass);
+                box-shadow: 0 6px 0 var(--grass-shadow);
+            }
+
+            .m-badge {
+                font-size: 2.3rem;
+                line-height: 1;
+            }
+
+            .m-name {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 1.35rem;
+            }
+
+            .m-desc {
+                color: var(--ink-soft);
+                font-size: 0.95rem;
+                font-weight: 700;
+                min-height: 2.5em;
+            }
+
+            .m-track {
+                height: 14px;
+                background: var(--panel);
+                border-radius: 999px;
+                overflow: hidden;
+            }
+
+            .m-fill {
+                display: block;
+                height: 100%;
+                background: linear-gradient(90deg, var(--grass), #7fd94f);
+                border-radius: 999px;
+            }
+
+            .m-meta {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
+                font-size: 0.9rem;
+                font-weight: 800;
+                color: var(--ink-soft);
+            }
+
             /* ── Zona de juego ──────────────────────────── */
+            .game-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+            }
+
+            .mission-title {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 1.4rem;
+                text-align: center;
+                flex: 1;
+            }
+
             .prompt-label {
                 text-align: center;
                 font-size: 1.3rem;
@@ -314,7 +438,6 @@ const sentences = sentencesRaw
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
-                margin-bottom: 26px;
             }
 
             .kb-row {
@@ -390,6 +513,11 @@ const sentences = sentencesRaw
                 --btn-shadow: var(--grape-shadow);
             }
 
+            .btn-small {
+                font-size: 1rem;
+                padding: 10px 18px;
+            }
+
             /* ── Celebración ────────────────────────────── */
             .overlay {
                 position: fixed;
@@ -431,6 +559,13 @@ const sentences = sentencesRaw
                 color: var(--ink-soft);
                 font-size: 1.1rem;
                 margin-bottom: 16px;
+            }
+
+            .celebration-actions {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                flex-wrap: wrap;
             }
 
             .confetti-piece {
@@ -500,13 +635,53 @@ const sentences = sentencesRaw
                 >
                 <small>práctica de escritura</small>
             </div>
-            <div class="star-chip" id="starChip" title="Estrellas ganadas">
-                ⭐ 0
+            <div class="chips">
+                <div
+                    class="star-chip"
+                    id="missionChip"
+                    title="Puntos de esta misión"
+                    hidden
+                >
+                    ⭐ Misión: 0
+                </div>
+                <div
+                    class="star-chip"
+                    id="totalChip"
+                    title="Puntos de todas las misiones"
+                >
+                    🌟 Total: 0
+                </div>
             </div>
         </header>
 
         <main class="layout">
-            <section class="card game">
+            <section id="homeView">
+                <h1 class="home-title">Elige tu misión 🗺️</h1>
+                <p class="home-sub">
+                    Completa las frases de cada misión para ganar puntos y
+                    badges.
+                </p>
+                <div class="mission-grid" id="missionGrid"></div>
+            </section>
+
+            <section class="card game" id="gameView" hidden>
+                <div class="game-head">
+                    <button
+                        class="btn btn-small"
+                        id="btnBack"
+                        type="button"
+                        title="Volver a las misiones">🏠 Misiones</button
+                    >
+                    <div class="mission-title" id="missionTitle"></div>
+                    <div
+                        class="chip"
+                        id="timer"
+                        title="Tiempo de la misión completa"
+                    >
+                        ⏱ 0:00
+                    </div>
+                </div>
+
                 <p class="prompt-label" id="promptLabel">
                     Escribe la frase 👇
                 </p>
@@ -520,16 +695,14 @@ const sentences = sentencesRaw
                     <div
                         class="chip"
                         id="remainingChip"
-                        title="Frases que quedan por escribir"
+                        title="Frases que quedan en la misión"
                     >
                         📚 Quedan 0 frases
                     </div>
-                    <div class="chip" id="timer">⏱ 0:00</div>
                 </div>
 
                 <div class="keyboard" id="keyboard" aria-label="Teclado de ayuda">
                 </div>
-
             </section>
         </main>
 
@@ -538,49 +711,109 @@ const sentences = sentencesRaw
                 <div class="celebration-stars" id="celebStars">⭐⭐⭐</div>
                 <div class="celebration-text" id="celebText">¡Muy bien!</div>
                 <div class="celebration-sub" id="celebSub"></div>
-                <button
-                    class="btn btn-purple"
-                    id="btnPlayAgain"
-                    type="button"
-                    hidden>🔄 Jugar otra vez</button
-                >
+                <div class="celebration-actions" id="celebActions" hidden>
+                    <button class="btn btn-purple" id="btnNext" type="button"
+                        >👉 Siguiente frase</button
+                    >
+                    <button class="btn btn-purple" id="btnReplay" type="button"
+                        >🔄 Jugar otra vez</button
+                    >
+                    <button class="btn" id="btnGoHome" type="button"
+                        >🏠 Ir a misiones</button
+                    >
+                </div>
             </div>
         </div>
 
         <footer class="ai-footer">Desarrollado con asistencia de IA 🤖</footer>
 
-        <script is:inline define:vars={{ SENTENCES: sentences }}>
+        <script is:inline define:vars={{ MISSIONS: missions }}>
             /* ── Datos ──────────────────────────────────── */
-            // SENTENCES llega inyectado desde src/data/keyland-sentences.txt
+            // MISSIONS llega inyectado desde src/data/keyland-missions.json
 
             const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
-            const STARS_KEY = "keyland_stars_v1";
+            const STORE_KEY = "keyland_progress_v2";
             const TILE_MAX = 72;
             // Por debajo de este tamaño la frase puede partirse en dos líneas.
             const TILE_MIN = 28;
 
-            /* ── Estado ─────────────────────────────────── */
-            let queue = [...SENTENCES].sort((a, b) => a.length - b.length);
-            let queueIndex = 0;
+            /* ── Progreso guardado ──────────────────────── */
+            // Por misión: { done, completed, points, elapsed }.
+            // El JSON define las misiones; lo que el niño avanza vive aquí.
+            function loadStore() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+                    if (raw && typeof raw === "object" && raw.missions)
+                        return raw;
+                } catch {
+                    /* datos corruptos: empezamos de cero */
+                }
+                return { missions: {} };
+            }
+
+            const store = loadStore();
+
+            function saveStore() {
+                try {
+                    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+                } catch {
+                    /* modo privado: seguimos sin persistir */
+                }
+            }
+
+            function missionState(id) {
+                if (!store.missions[id]) {
+                    store.missions[id] = {
+                        done: 0,
+                        completed: false,
+                        points: 0,
+                        elapsed: 0,
+                    };
+                }
+                return store.missions[id];
+            }
+
+            function totalPoints() {
+                return Object.values(store.missions).reduce(
+                    (sum, m) => sum + (m.points || 0),
+                    0,
+                );
+            }
+
+            /* ── Estado de la partida ───────────────────── */
+            let mission = null; // definición (del JSON)
+            let mstate = null; // progreso guardado de la misión
+            let isReplay = false; // repetición: no suma puntos
+            let sIndex = 0; // frase actual dentro de la misión
             let currentSentence = "";
             let pos = 0;
-            let locked = false;
-            let timerStart = null;
+            let locked = true;
+            // Cronómetro de misión: acumulado + tramo en curso.
+            let elapsedBase = 0;
+            let runStart = null;
+            let phraseStart = null; // solo para las estrellas de la frase
             let timerInterval = null;
-            let sessionStars = 0;
-            let completedCount = 0;
 
             const $ = (id) => document.getElementById(id);
+            const homeView = $("homeView");
+            const gameView = $("gameView");
+            const missionGrid = $("missionGrid");
+            const missionTitle = $("missionTitle");
+            const missionChip = $("missionChip");
+            const totalChip = $("totalChip");
             const sentenceDisplay = $("sentenceDisplay");
             const progressFill = $("progressFill");
             const timerEl = $("timer");
             const remainingChip = $("remainingChip");
-            const starChip = $("starChip");
             const celebration = $("celebration");
             const celebStars = $("celebStars");
             const celebText = $("celebText");
             const celebSub = $("celebSub");
-            const btnPlayAgain = $("btnPlayAgain");
+            const celebActions = $("celebActions");
+            const btnNext = $("btnNext");
+            const btnReplay = $("btnReplay");
+            const btnGoHome = $("btnGoHome");
+            const btnBack = $("btnBack");
             const keyboardEl = $("keyboard");
 
             /* ── Utilidades ─────────────────────────────── */
@@ -592,36 +825,209 @@ const sentences = sentencesRaw
                     .replace(/[\u0300-\u036f]/g, "");
             }
 
-            function loadStars() {
-                try {
-                    const stored = localStorage.getItem(STARS_KEY);
-                    if (stored !== null) return Number(stored) || 0;
-                    // migración: suma las estrellas del historial antiguo
-                    const old =
-                        JSON.parse(
-                            localStorage.getItem("keyland_history_v1"),
-                        ) || [];
-                    return old.reduce(
-                        (sum, item) => sum + (item.stars || 0),
-                        0,
-                    );
-                } catch {
-                    return 0;
+            function formatTime(totalSeconds) {
+                const s = Math.max(0, Math.floor(totalSeconds));
+                return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+            }
+
+            function updateChips() {
+                totalChip.textContent = `🌟 Total: ${totalPoints()}`;
+                if (mstate) {
+                    missionChip.textContent = `⭐ Misión: ${mstate.points}`;
                 }
             }
 
-            let totalStars = loadStars();
+            /* ── Home de misiones ───────────────────────── */
+            function renderHome() {
+                missionGrid.innerHTML = "";
+                for (const m of MISSIONS) {
+                    const st = missionState(m.id);
+                    const total = m.sentences.length;
+                    const done = st.completed ? total : st.done;
+                    const pct = total ? (done / total) * 100 : 0;
 
-            function saveStars() {
-                try {
-                    localStorage.setItem(STARS_KEY, String(totalStars));
-                } catch {
-                    /* modo privado: seguimos sin persistir */
+                    let status;
+                    if (st.completed) status = "✅ Completada";
+                    else if (done > 0) status = "🕹️ En progreso";
+                    else status = `🎁 +${m.points} pts al completar`;
+
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className =
+                        "mission-card" + (st.completed ? " completed" : "");
+                    card.innerHTML = `
+                        <span class="m-badge">${m.badge}</span>
+                        <span class="m-name">${m.name}</span>
+                        <span class="m-desc">${m.description}</span>
+                        <span class="m-track"><span class="m-fill" style="width:${pct}%"></span></span>
+                        <span class="m-meta">
+                            <span>📖 ${done}/${total} frases</span>
+                            <span>${status}</span>
+                        </span>
+                        <span class="m-meta">
+                            <span>⭐ ${st.points} pts</span>
+                            ${st.completed ? `<span title="Tu mejor tiempo">🏁 Mejor: ${formatTime(st.elapsed)}</span>` : ""}
+                        </span>`;
+                    card.addEventListener("click", () => openMission(m));
+                    missionGrid.appendChild(card);
                 }
             }
 
-            function updateStarChip() {
-                starChip.textContent = `⭐ ${totalStars}`;
+            function showHome() {
+                stopTicker();
+                mission = null;
+                mstate = null;
+                locked = true;
+                celebration.hidden = true;
+                gameView.hidden = true;
+                missionChip.hidden = true;
+                homeView.hidden = false;
+                renderHome();
+                updateChips();
+            }
+
+            /* ── Abrir misión ───────────────────────────── */
+            function openMission(m) {
+                mission = m;
+                mstate = missionState(m.id);
+                homeView.hidden = true;
+                gameView.hidden = false;
+                missionChip.hidden = false;
+                missionTitle.textContent = `${m.badge} ${m.name}`;
+                updateChips();
+
+                if (mstate.completed) {
+                    // Deja la primera frase pintada de fondo y pregunta.
+                    isReplay = true;
+                    sIndex = 0;
+                    elapsedBase = 0;
+                    prepareSentence(0, { locked: true });
+                    showReplayPrompt();
+                    return;
+                }
+
+                // Misión nueva o a medias: retoma donde iba.
+                isReplay = false;
+                sIndex = Math.min(mstate.done, m.sentences.length - 1);
+                elapsedBase = mstate.elapsed || 0;
+                prepareSentence(sIndex, { locked: false });
+            }
+
+            function startReplay() {
+                isReplay = mstate.completed;
+                sIndex = 0;
+                elapsedBase = 0;
+                if (!mstate.completed) {
+                    mstate.done = 0;
+                    mstate.elapsed = 0;
+                    saveStore();
+                }
+                celebration.hidden = true;
+                prepareSentence(0, { locked: false });
+            }
+
+            /* ── Frase ──────────────────────────────────── */
+            // Encoge las casillas justo lo necesario para que la frase
+            // entera quepa en una sola línea.
+            function fitTiles() {
+                if (!currentSentence || gameView.hidden) return;
+                const gap =
+                    parseFloat(getComputedStyle(sentenceDisplay).gap) || 8;
+                let units = 0;
+                for (const ch of currentSentence) {
+                    // .tile.space mide 0.45 casillas
+                    units += ch === " " ? 0.45 : 1;
+                }
+                const available =
+                    sentenceDisplay.clientWidth -
+                    gap * (currentSentence.length - 1);
+                const size = Math.max(
+                    TILE_MIN,
+                    Math.min(TILE_MAX, Math.floor(available / units)),
+                );
+                sentenceDisplay.style.setProperty("--tile", `${size}px`);
+            }
+
+            function renderSentence() {
+                sentenceDisplay.innerHTML = "";
+                for (let i = 0; i < currentSentence.length; i++) {
+                    const ch = currentSentence[i];
+                    const tile = document.createElement("span");
+                    tile.className = "tile";
+                    tile.textContent = ch === " " ? "" : ch;
+                    if (ch === " ") tile.classList.add("space");
+                    if (i < pos) tile.classList.add("done");
+                    else if (i === pos) tile.classList.add("now");
+                    sentenceDisplay.appendChild(tile);
+                }
+            }
+
+            // La barra mide frases completadas dentro de la misión.
+            function setProgress(done, animate = true) {
+                if (!animate) progressFill.style.transition = "none";
+                progressFill.style.width = `${(done / mission.sentences.length) * 100}%`;
+                if (!animate) {
+                    void progressFill.offsetWidth;
+                    progressFill.style.transition = "";
+                }
+            }
+
+            // Cuenta la frase actual, así baja …3, 2, 1 y nunca marca 0 en juego.
+            function updateRemaining() {
+                const left = mission.sentences.length - sIndex;
+                remainingChip.textContent = `📚 ${left === 1 ? "Queda 1 frase" : `Quedan ${left} frases`}`;
+            }
+
+            function prepareSentence(index, { locked: startLocked }) {
+                sIndex = index;
+                currentSentence = mission.sentences[sIndex];
+                pos = 0;
+                locked = startLocked;
+                runStart = null;
+                phraseStart = null;
+                stopTicker();
+                renderTimer();
+                fitTiles();
+                renderSentence();
+                // al entrar de nuevo no animamos la barra hacia atrás
+                setProgress(sIndex, sIndex > 0);
+                updateKeyboardHighlight();
+                updateRemaining();
+            }
+
+            /* ── Cronómetro de misión ───────────────────── */
+            // Corre desde la primera tecla y se pausa en las celebraciones,
+            // acumulando hasta terminar la misión.
+            function currentElapsed() {
+                return (
+                    elapsedBase +
+                    (runStart ? (Date.now() - runStart) / 1000 : 0)
+                );
+            }
+
+            function renderTimer() {
+                timerEl.textContent = `⏱ ${formatTime(currentElapsed())}`;
+            }
+
+            function startTicker() {
+                if (timerInterval) return;
+                timerInterval = setInterval(renderTimer, 250);
+            }
+
+            function stopTicker() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function pauseTimer() {
+                if (runStart) {
+                    elapsedBase += (Date.now() - runStart) / 1000;
+                    runStart = null;
+                }
+                stopTicker();
+                renderTimer();
             }
 
             /* ── Teclado virtual ────────────────────────── */
@@ -677,90 +1083,6 @@ const sentences = sentencesRaw
                 }
             }
 
-            /* ── Frase ──────────────────────────────────── */
-            // Encoge las casillas justo lo necesario para que la frase
-            // entera quepa en una sola línea.
-            function fitTiles() {
-                if (!currentSentence) return;
-                const gap =
-                    parseFloat(getComputedStyle(sentenceDisplay).gap) || 8;
-                let units = 0;
-                for (const ch of currentSentence) {
-                    // .tile.space mide 0.45 casillas
-                    units += ch === " " ? 0.45 : 1;
-                }
-                const available =
-                    sentenceDisplay.clientWidth -
-                    gap * (currentSentence.length - 1);
-                const size = Math.max(
-                    TILE_MIN,
-                    Math.min(TILE_MAX, Math.floor(available / units)),
-                );
-                sentenceDisplay.style.setProperty("--tile", `${size}px`);
-            }
-
-            function renderSentence() {
-                sentenceDisplay.innerHTML = "";
-                for (let i = 0; i < currentSentence.length; i++) {
-                    const ch = currentSentence[i];
-                    const tile = document.createElement("span");
-                    tile.className = "tile";
-                    tile.textContent = ch === " " ? "" : ch;
-                    if (ch === " ") tile.classList.add("space");
-                    if (i < pos) tile.classList.add("done");
-                    else if (i === pos) tile.classList.add("now");
-                    sentenceDisplay.appendChild(tile);
-                }
-            }
-
-            // La barra mide frases completadas, no letras: sube un tramo por frase.
-            function setProgress(done, animate = true) {
-                if (!animate) progressFill.style.transition = "none";
-                progressFill.style.width = `${(done / queue.length) * 100}%`;
-                if (!animate) {
-                    void progressFill.offsetWidth;
-                    progressFill.style.transition = "";
-                }
-            }
-
-            // Cuenta la frase actual, así baja …3, 2, 1 y nunca marca 0 en juego.
-            function updateRemaining(left = queue.length - queueIndex) {
-                remainingChip.textContent = `📚 ${left === 1 ? "Queda 1 frase" : `Quedan ${left} frases`}`;
-            }
-
-            function startSentence(index) {
-                queueIndex = index;
-                currentSentence = queue[queueIndex];
-                pos = 0;
-                locked = false;
-                stopTimer();
-                timerStart = null;
-                timerEl.textContent = "⏱ 0:00";
-                fitTiles();
-                renderSentence();
-                // al reiniciar la partida vuelve a 0 sin animar hacia atrás
-                setProgress(queueIndex, queueIndex > 0);
-                updateKeyboardHighlight();
-                updateRemaining();
-            }
-
-            /* ── Cronómetro ─────────────────────────────── */
-            function startTimer() {
-                timerStart = Date.now();
-                timerInterval = setInterval(() => {
-                    const s = Math.floor((Date.now() - timerStart) / 1000);
-                    const m = Math.floor(s / 60);
-                    timerEl.textContent = `⏱ ${m}:${String(s % 60).padStart(2, "0")}`;
-                }, 250);
-            }
-
-            function stopTimer() {
-                if (timerInterval) {
-                    clearInterval(timerInterval);
-                    timerInterval = null;
-                }
-            }
-
             /* ── Entrada ────────────────────────────────── */
             function handleKey(raw) {
                 if (locked || !currentSentence) return;
@@ -779,12 +1101,16 @@ const sentences = sentencesRaw
             }
 
             function accept() {
-                if (timerStart === null) startTimer();
+                if (runStart === null) {
+                    runStart = Date.now();
+                    phraseStart = Date.now();
+                    startTicker();
+                }
                 pos++;
                 renderSentence();
                 updateKeyboardHighlight();
 
-                if (pos === currentSentence.length) complete();
+                if (pos === currentSentence.length) completeSentence();
             }
 
             function reject() {
@@ -805,57 +1131,98 @@ const sentences = sentencesRaw
                 return 1;
             }
 
-            function complete() {
+            function completeSentence() {
                 locked = true;
-                stopTimer();
-                const seconds = timerStart
-                    ? Math.max(1, Math.round((Date.now() - timerStart) / 1000))
+                const phraseSeconds = phraseStart
+                    ? Math.max(
+                          1,
+                          Math.round((Date.now() - phraseStart) / 1000),
+                      )
                     : 0;
-                const stars = starsForTime(seconds);
-                sessionStars += stars;
-                completedCount++;
-                totalStars += stars;
-                saveStars();
-                updateStarChip();
+                pauseTimer();
+
+                const stars = starsForTime(phraseSeconds);
+                if (!isReplay) {
+                    mstate.done = sIndex + 1;
+                    mstate.points += stars;
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                }
+                updateChips();
+                setProgress(sIndex + 1);
 
                 launchConfetti();
-                showCelebration(stars, seconds);
-
-                setTimeout(() => {
-                    celebration.hidden = true;
-                    if (queueIndex + 1 < queue.length) {
-                        startSentence(queueIndex + 1);
-                    } else {
-                        showFinale();
-                    }
-                }, 3500);
+                showPhraseCelebration(stars, phraseSeconds);
             }
 
-            function showCelebration(stars, seconds) {
+            // El overlay de frase espera al botón: nunca se cierra solo.
+            function goToNextSentence() {
+                celebration.hidden = true;
+                if (sIndex + 1 < mission.sentences.length) {
+                    prepareSentence(sIndex + 1, { locked: false });
+                } else {
+                    completeMission();
+                }
+            }
+
+            /* ── Completar misión ───────────────────────── */
+            function completeMission() {
+                const missionSeconds = Math.round(elapsedBase);
+                const firstTime = !mstate.completed;
+                // en repeticiones no hay puntos, pero sí mejor tiempo
+                const newRecord = !firstTime && elapsedBase < mstate.elapsed;
+
+                if (firstTime) {
+                    mstate.completed = true;
+                    // bonus de la misión definido en el JSON
+                    mstate.points += mission.points;
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                } else if (newRecord) {
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                }
+                updateChips();
+
+                celebStars.textContent = `🏆 ${mission.badge}`;
+                celebText.textContent = "¡Misión completada!";
+                celebSub.textContent = firstTime
+                    ? `Ganaste ${mstate.points} puntos (+${mission.points} de regalo 🎁) en ${formatTime(missionSeconds)}.`
+                    : newRecord
+                      ? `¡Nuevo récord! ⚡ La terminaste en ${formatTime(missionSeconds)}.`
+                      : `La repetiste en ${formatTime(missionSeconds)}. Tu mejor tiempo sigue siendo ${formatTime(mstate.elapsed)}.`;
+                btnNext.hidden = true;
+                btnReplay.hidden = false;
+                btnGoHome.hidden = false;
+                celebActions.hidden = false;
+                celebration.hidden = false;
+                launchConfetti();
+            }
+
+            function showPhraseCelebration(stars, seconds) {
+                const last = sIndex + 1 >= mission.sentences.length;
                 celebStars.textContent = "⭐".repeat(stars);
                 celebText.textContent = "¡Muy bien!";
                 celebSub.textContent = `Frase completada en ${seconds} ${seconds === 1 ? "segundo" : "segundos"}`;
-                btnPlayAgain.hidden = true;
+                btnNext.textContent = last
+                    ? "🏁 Terminar misión"
+                    : "👉 Siguiente frase";
+                btnNext.hidden = false;
+                btnReplay.hidden = true;
+                btnGoHome.hidden = false;
+                celebActions.hidden = false;
                 celebration.hidden = false;
+                btnNext.focus();
             }
 
-            function showFinale() {
-                locked = true;
-                stopTimer();
-                updateRemaining(0);
-                setProgress(queue.length);
-                // Saltar también agota la cola, así que el final no siempre
-                // significa haberlas escrito todas.
-                const allDone = completedCount === SENTENCES.length;
-                celebStars.textContent = completedCount > 0 ? "🏆" : "👋";
-                celebText.textContent = allDone
-                    ? "¡Completaste todas las frases!"
-                    : "¡Se acabaron las frases!";
-                celebSub.textContent =
-                    completedCount > 0
-                        ? `Ganaste ${sessionStars} ${sessionStars === 1 ? "estrella" : "estrellas"} escribiendo ${completedCount} ${completedCount === 1 ? "frase" : "frases"}.`
-                        : "¿Jugamos otra vez y las escribimos?";
-                btnPlayAgain.hidden = false;
+            function showReplayPrompt() {
+                celebStars.textContent = "🏅";
+                celebText.textContent = "¡Ya completaste esta misión!";
+                celebSub.textContent = `Ganaste ${mstate.points} puntos y tu mejor tiempo es ${formatTime(mstate.elapsed)}. ¿La juegas otra vez para batirlo? (los puntos no cambian)`;
+                btnNext.hidden = true;
+                btnReplay.hidden = false;
+                btnGoHome.hidden = false;
+                celebActions.hidden = false;
                 celebration.hidden = false;
             }
 
@@ -888,26 +1255,32 @@ const sentences = sentencesRaw
             }
 
             /* ── Controles ──────────────────────────────── */
-            btnPlayAgain.addEventListener("click", () => {
-                queue = [...SENTENCES].sort((a, b) => a.length - b.length);
-                sessionStars = 0;
-                completedCount = 0;
-                celebration.hidden = true;
-                startSentence(0);
+            btnNext.addEventListener("click", goToNextSentence);
+            btnReplay.addEventListener("click", startReplay);
+            btnGoHome.addEventListener("click", showHome);
+
+            btnBack.addEventListener("click", () => {
+                // guarda el tiempo acumulado antes de salir a medias
+                pauseTimer();
+                if (mission && !isReplay) {
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                }
+                showHome();
             });
 
             window.addEventListener("resize", fitTiles);
 
             document.addEventListener("keydown", (e) => {
                 if (e.metaKey || e.ctrlKey || e.altKey) return;
+                if (gameView.hidden || !celebration.hidden) return;
                 if (e.key === " ") e.preventDefault();
                 if (e.key.length === 1) handleKey(e.key);
             });
 
             /* ── Inicio ─────────────────────────────────── */
             buildKeyboard();
-            updateStarChip();
-            startSentence(0);
+            showHome();
         </script>
     </body>
 </html>

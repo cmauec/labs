@@ -1,0 +1,54 @@
+[
+    {
+        "id": "primeras-frases",
+        "name": "Primeras frases",
+        "description": "Frases cortitas para calentar los dedos.",
+        "badge": "🐣",
+        "points": 10,
+        "sentences": [
+            "EL SOL BRILLA",
+            "MAMÁ ME AMA",
+            "EL PEZ NADA",
+            "PAPÁ COCINA"
+        ]
+    },
+    {
+        "id": "amigos-animales",
+        "name": "Amigos animales",
+        "description": "Escribe sobre gatos, perros y más amigos.",
+        "badge": "🐶",
+        "points": 15,
+        "sentences": [
+            "EL GATO COME",
+            "TENGO UN PERRO",
+            "EL NIÑO SONRÍE",
+            "MI PERRO MUEVE LA COLA"
+        ]
+    },
+    {
+        "id": "hora-de-jugar",
+        "name": "Hora de jugar",
+        "description": "Frases sobre juegos, parques y cosas ricas.",
+        "badge": "⚽",
+        "points": 15,
+        "sentences": [
+            "LEO UN LIBRO",
+            "VOY AL PARQUE",
+            "ME GUSTA JUGAR",
+            "JUEGO CON MI PELOTA"
+        ]
+    },
+    {
+        "id": "frases-gigantes",
+        "name": "Frases gigantes",
+        "description": "Las frases más largas, ¡para campeones!",
+        "badge": "🚀",
+        "points": 20,
+        "sentences": [
+            "LA CASA ES AZUL",
+            "COMO FRUTAS RICAS",
+            "LA LUNA SALE DE NOCHE",
+            "LAS ESTRELLAS SON AMARILLAS"
+        ]
+    }
+]
