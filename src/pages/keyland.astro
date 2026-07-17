@@ -1,13 +1,20 @@
 ---
-import missionsData from "../data/keyland-missions.json";
+// Cada misión es un JSON independiente en src/data/keyland-missions/.
+// El campo `order` fija su posición en el home (no el nombre del archivo).
+const missionModules = import.meta.glob("../data/keyland-missions/*.json", {
+    eager: true,
+    import: "default",
+});
 
 // Normaliza las frases de cada misión: mayúsculas y sin filas vacías.
-const missions = missionsData.map((mission) => ({
-    ...mission,
-    sentences: mission.sentences
-        .map((sentence) => sentence.trim().toUpperCase())
-        .filter(Boolean),
-}));
+const missions = Object.values(missionModules)
+    .sort((a, b) => a.order - b.order)
+    .map((mission) => ({
+        ...mission,
+        sentences: mission.sentences
+            .map((sentence) => sentence.trim().toUpperCase())
+            .filter(Boolean),
+    }));
 ---
 
 <!doctype html>
@@ -729,7 +736,7 @@ const missions = missionsData.map((mission) => ({
 
         <script is:inline define:vars={{ MISSIONS: missions }}>
             /* ── Datos ──────────────────────────────────── */
-            // MISSIONS llega inyectado desde src/data/keyland-missions.json
+            // MISSIONS llega inyectado desde src/data/keyland-missions/*.json
 
             const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
             const STORE_KEY = "keyland_progress_v2";
