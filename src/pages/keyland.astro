@@ -1,3 +1,13 @@
+---
+import sentencesRaw from "../data/keyland-sentences.txt?raw";
+
+// Una frase por fila; se ignoran filas vacías y espacios sobrantes.
+const sentences = sentencesRaw
+    .split(/\r?\n/)
+    .map((line) => line.trim().toUpperCase())
+    .filter(Boolean);
+---
+
 <!doctype html>
 <html lang="es">
     <head>
@@ -539,26 +549,9 @@
 
         <footer class="ai-footer">Desarrollado con asistencia de IA 🤖</footer>
 
-        <script is:inline>
+        <script is:inline define:vars={{ SENTENCES: sentences }}>
             /* ── Datos ──────────────────────────────────── */
-            const SENTENCES = [
-                "EL SOL BRILLA",
-                "MAMÁ ME AMA",
-                "EL PEZ NADA",
-                "PAPÁ COCINA",
-                "EL GATO COME",
-                "LEO UN LIBRO",
-                "VOY AL PARQUE",
-                "ME GUSTA JUGAR",
-                "TENGO UN PERRO",
-                "LA CASA ES AZUL",
-                "EL NIÑO SONRÍE",
-                "COMO FRUTAS RICAS",
-                "LA LUNA SALE DE NOCHE",
-                "JUEGO CON MI PELOTA",
-                "MI PERRO MUEVE LA COLA",
-                "LAS ESTRELLAS SON AMARILLAS",
-            ];
+            // SENTENCES llega inyectado desde src/data/keyland-sentences.txt
 
             const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
             const STARS_KEY = "keyland_stars_v1";
