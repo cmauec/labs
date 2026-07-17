@@ -694,7 +694,16 @@
                     else if (i === pos) tile.classList.add("now");
                     sentenceDisplay.appendChild(tile);
                 }
-                progressFill.style.width = `${(pos / currentSentence.length) * 100}%`;
+            }
+
+            // La barra mide frases completadas, no letras: sube un tramo por frase.
+            function setProgress(done, animate = true) {
+                if (!animate) progressFill.style.transition = "none";
+                progressFill.style.width = `${(done / queue.length) * 100}%`;
+                if (!animate) {
+                    void progressFill.offsetWidth;
+                    progressFill.style.transition = "";
+                }
             }
 
             // Cuenta la frase actual, así baja …3, 2, 1 y nunca marca 0 en juego.
@@ -710,11 +719,9 @@
                 stopTimer();
                 timerStart = null;
                 timerEl.textContent = "⏱ 0:00";
-                // vuelta a 0 sin animar la barra hacia atrás
-                progressFill.style.transition = "none";
                 renderSentence();
-                void progressFill.offsetWidth;
-                progressFill.style.transition = "";
+                // al reiniciar la partida vuelve a 0 sin animar hacia atrás
+                setProgress(queueIndex, queueIndex > 0);
                 updateKeyboardHighlight();
                 updateRemaining();
             }
@@ -818,6 +825,7 @@
                 locked = true;
                 stopTimer();
                 updateRemaining(0);
+                setProgress(queue.length);
                 // Saltar también agota la cola, así que el final no siempre
                 // significa haberlas escrito todas.
                 const allDone = completedCount === SENTENCES.length;
