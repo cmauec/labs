@@ -73,6 +73,17 @@ const missions = Object.values(missionModules)
                 padding: 16px 20px 90px;
             }
 
+            /* Con tema activo el fondo es la imagen del zip. */
+            body.themed-bg {
+                background-image: var(--theme-bg);
+                background-size: cover;
+                background-position: center bottom;
+            }
+
+            body.themed-bg .cloud {
+                display: none;
+            }
+
             /* ── Nubes de fondo ─────────────────────────── */
             .cloud {
                 position: fixed;
@@ -165,19 +176,23 @@ const missions = Object.values(missionModules)
                 gap: 10px;
             }
 
-            .logo .k1 { color: var(--coral); }
-            .logo .k2 { color: var(--sun-shadow); }
-            .logo .k3 { color: var(--grass); }
-            .logo .k4 { color: var(--blue); }
-            .logo .k5 { color: var(--grape); }
-            .logo .k6 { color: var(--coral); }
-            .logo .k7 { color: var(--grass); }
+            /* El tema puede redefinir --logo-N desde su theme.json. */
+            .logo .k1 { color: var(--logo-1, var(--coral)); }
+            .logo .k2 { color: var(--logo-2, var(--sun-shadow)); }
+            .logo .k3 { color: var(--logo-3, var(--grass)); }
+            .logo .k4 { color: var(--logo-4, var(--blue)); }
+            .logo .k5 { color: var(--logo-5, var(--grape)); }
+            .logo .k6 { color: var(--logo-6, var(--coral)); }
+            .logo .k7 { color: var(--logo-7, var(--grass)); }
 
+            /* Los textos que quedan directamente sobre el fondo
+               usan --theme-text/-soft: el tema los aclara u oscurece
+               según su imagen. Dentro de las tarjetas no aplican. */
             .logo small {
                 font-family: var(--font-body);
                 font-size: 1.1rem;
                 font-weight: 800;
-                color: var(--ink-soft);
+                color: var(--theme-text-soft, var(--ink-soft));
                 letter-spacing: 0;
             }
 
@@ -217,12 +232,13 @@ const missions = Object.values(missionModules)
                 font-family: var(--font-display);
                 font-size: 1.7rem;
                 text-align: center;
+                color: var(--theme-text, var(--ink));
                 margin-bottom: 6px;
             }
 
             .home-sub {
                 text-align: center;
-                color: var(--ink-soft);
+                color: var(--theme-text-soft, var(--ink-soft));
                 margin-bottom: 16px;
             }
 
@@ -241,6 +257,60 @@ const missions = Object.values(missionModules)
 
             .points-note strong {
                 color: var(--ink);
+            }
+
+            /* ── Selector de tema ───────────────────────── */
+            .theme-row {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-bottom: 24px;
+            }
+
+            .theme-label {
+                color: var(--theme-text-soft, var(--ink-soft));
+                font-size: 0.95rem;
+            }
+
+            #themeButtons {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .theme-btn {
+                font: inherit;
+                font-family: var(--font-display);
+                font-size: 1rem;
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                box-shadow: 0 3px 0 var(--rim);
+                border-radius: 999px;
+                padding: 8px 18px;
+                color: var(--ink);
+                cursor: pointer;
+                transition:
+                    transform 0.08s ease,
+                    box-shadow 0.08s ease;
+            }
+
+            .theme-btn:active {
+                transform: translateY(3px);
+                box-shadow: 0 0 0 var(--rim);
+            }
+
+            .theme-btn:focus-visible {
+                outline: 3px solid var(--blue);
+                outline-offset: 2px;
+            }
+
+            .theme-btn.active {
+                background: var(--sun);
+                border-color: var(--sun-shadow);
+                box-shadow: 0 3px 0 var(--sun-shadow);
             }
 
             .mission-grid {
@@ -305,16 +375,21 @@ const missions = Object.values(missionModules)
             }
 
             .m-track {
+                position: relative;
                 height: 14px;
                 background: var(--panel);
                 border-radius: 999px;
-                overflow: hidden;
             }
 
             .m-fill {
                 display: block;
                 height: 100%;
-                background: linear-gradient(90deg, var(--grass), #7fd94f);
+                max-width: 100%;
+                background: linear-gradient(
+                    90deg,
+                    var(--grass),
+                    var(--grass-light, #7fd94f)
+                );
                 border-radius: 999px;
             }
 
@@ -430,19 +505,52 @@ const missions = Object.values(missionModules)
             }
 
             .track {
+                position: relative;
                 flex: 1;
                 height: 20px;
                 background: var(--panel);
                 border-radius: 999px;
-                overflow: hidden;
             }
 
             .fill {
                 height: 100%;
                 width: 0%;
-                background: linear-gradient(90deg, var(--grass), #7fd94f);
+                max-width: 100%;
+                background: linear-gradient(
+                    90deg,
+                    var(--grass),
+                    var(--grass-light, #7fd94f)
+                );
                 border-radius: 999px;
                 transition: width 0.25s ease;
+            }
+
+            /* ── Imágenes del tema en la barra ──────────── */
+            .track-marker,
+            .track-goal {
+                position: absolute;
+                top: 50%;
+                height: 48px;
+                width: auto;
+                transform: translate(-50%, -50%);
+                pointer-events: none;
+                z-index: 1;
+                filter: drop-shadow(0 2px 2px rgba(46, 42, 79, 0.25));
+            }
+
+            .track-marker {
+                transition: left 0.25s ease;
+            }
+
+            .track-goal {
+                left: auto;
+                right: 0;
+                transform: translate(40%, -50%);
+            }
+
+            .m-track .track-marker,
+            .m-track .track-goal {
+                height: 32px;
             }
 
             .chip {
@@ -677,6 +785,10 @@ const missions = Object.values(missionModules)
                     escribas. Mientras menos tardes por letra, más puntos ganas.
                     Al terminar la misión sumas además el bono de regalo 🎁.
                 </p>
+                <div class="theme-row" id="themeRow" hidden>
+                    <span class="theme-label">🎨 Tema:</span>
+                    <span id="themeButtons"></span>
+                </div>
                 <div class="mission-grid" id="missionGrid"></div>
             </section>
 
@@ -707,6 +819,8 @@ const missions = Object.values(missionModules)
                 <div class="progress-row">
                     <div class="track">
                         <div class="fill" id="progressFill"></div>
+                        <img class="track-marker" id="trackMarker" alt="" hidden />
+                        <img class="track-goal" id="trackGoal" alt="" hidden />
                     </div>
                     <div
                         class="chip"
@@ -830,6 +944,255 @@ const missions = Object.values(missionModules)
             const btnGoHome = $("btnGoHome");
             const btnBack = $("btnBack");
             const keyboardEl = $("keyboard");
+            const themeRow = $("themeRow");
+            const themeButtons = $("themeButtons");
+            const trackMarker = $("trackMarker");
+            const trackGoal = $("trackGoal");
+
+            /* ── Temas ──────────────────────────────────── */
+            // Un tema es un .zip en /keyland/themes/ que contiene
+            // theme.json (colores del logo) e imágenes: fondo del
+            // juego, meta y marcador de la barra de progreso.
+            const THEME_KEY = "keyland_theme";
+            const THEMES_BASE = "/keyland/themes/";
+
+            let themes = []; // manifiesto: [{ id, name }]
+            const themeArt = { marker: null, goal: null };
+            let themeBlobUrls = [];
+            let confettiColors = null; // null = colores por defecto
+
+            // Variables de la pantalla de juego que un tema puede
+            // sobreescribir vía colors.palette (lista blanca).
+            const PALETTE_KEYS = [
+                "ink",
+                "ink-soft",
+                "paper",
+                "coral",
+                "coral-shadow",
+                "sun",
+                "sun-shadow",
+                "grass",
+                "grass-shadow",
+                "grass-light",
+                "blue",
+                "blue-shadow",
+                "grape",
+                "grape-shadow",
+                "panel",
+                "rim",
+                "tile-rim",
+            ];
+
+            function inflateRaw(bytes) {
+                const stream = new Blob([bytes])
+                    .stream()
+                    .pipeThrough(new DecompressionStream("deflate-raw"));
+                return new Response(stream).arrayBuffer();
+            }
+
+            // Lector mínimo de ZIP: recorre el directorio central y
+            // devuelve nombre → bytes (entradas almacenadas o deflate).
+            async function readZip(buffer) {
+                const view = new DataView(buffer);
+                const bytes = new Uint8Array(buffer);
+                let eocd = -1;
+                for (let i = buffer.byteLength - 22; i >= 0; i--) {
+                    if (view.getUint32(i, true) === 0x06054b50) {
+                        eocd = i;
+                        break;
+                    }
+                }
+                if (eocd < 0) throw new Error("zip sin directorio central");
+                const count = view.getUint16(eocd + 10, true);
+                let offset = view.getUint32(eocd + 16, true);
+                const files = {};
+                for (let n = 0; n < count; n++) {
+                    if (view.getUint32(offset, true) !== 0x02014b50) break;
+                    const method = view.getUint16(offset + 10, true);
+                    const size = view.getUint32(offset + 20, true);
+                    const nameLen = view.getUint16(offset + 28, true);
+                    const extraLen = view.getUint16(offset + 30, true);
+                    const commentLen = view.getUint16(offset + 32, true);
+                    const local = view.getUint32(offset + 42, true);
+                    const name = new TextDecoder().decode(
+                        bytes.subarray(offset + 46, offset + 46 + nameLen),
+                    );
+                    // la cabecera local repite nombre/extra con
+                    // longitudes propias; los datos van después
+                    const start =
+                        local +
+                        30 +
+                        view.getUint16(local + 26, true) +
+                        view.getUint16(local + 28, true);
+                    const data = bytes.subarray(start, start + size);
+                    if (!name.endsWith("/")) {
+                        files[name.split("/").pop()] =
+                            method === 8
+                                ? new Uint8Array(await inflateRaw(data))
+                                : data.slice();
+                    }
+                    offset += 46 + nameLen + extraLen + commentLen;
+                }
+                return files;
+            }
+
+            function mimeFor(name) {
+                if (name.endsWith(".webp")) return "image/webp";
+                if (name.endsWith(".jpg") || name.endsWith(".jpeg"))
+                    return "image/jpeg";
+                return "image/png";
+            }
+
+            // Vuelve al aspecto original (sin tema).
+            function clearTheme() {
+                themeBlobUrls.forEach((url) => URL.revokeObjectURL(url));
+                themeBlobUrls = [];
+                themeArt.marker = null;
+                themeArt.goal = null;
+                document.body.classList.remove("themed-bg");
+                const root = document.documentElement.style;
+                root.removeProperty("--theme-bg");
+                root.removeProperty("--theme-text");
+                root.removeProperty("--theme-text-soft");
+                for (let i = 1; i <= 7; i++)
+                    root.removeProperty(`--logo-${i}`);
+                for (const key of PALETTE_KEYS)
+                    root.removeProperty(`--${key}`);
+                confettiColors = null;
+                updateTrackArt();
+            }
+
+            async function applyTheme(id) {
+                clearTheme();
+                if (!id) return;
+                const res = await fetch(`${THEMES_BASE}${id}.zip`);
+                if (!res.ok)
+                    throw new Error(`tema ${id}: HTTP ${res.status}`);
+                const files = await readZip(await res.arrayBuffer());
+                if (!files["theme.json"])
+                    throw new Error(`tema ${id}: falta theme.json`);
+                const config = JSON.parse(
+                    new TextDecoder().decode(files["theme.json"]),
+                );
+
+                const urlFor = (name) => {
+                    const data = name && files[name];
+                    if (!data) return null;
+                    const url = URL.createObjectURL(
+                        new Blob([data], { type: mimeFor(name) }),
+                    );
+                    themeBlobUrls.push(url);
+                    return url;
+                };
+
+                const images = config.images || {};
+                const bg = urlFor(images.background);
+                if (bg) {
+                    document.documentElement.style.setProperty(
+                        "--theme-bg",
+                        `url("${bg}")`,
+                    );
+                    document.body.classList.add("themed-bg");
+                }
+                (config.colors?.logo || [])
+                    .slice(0, 7)
+                    .forEach((color, i) =>
+                        document.documentElement.style.setProperty(
+                            `--logo-${i + 1}`,
+                            color,
+                        ),
+                    );
+                // texto sobre el fondo: claro en temas oscuros
+                if (config.colors?.text)
+                    document.documentElement.style.setProperty(
+                        "--theme-text",
+                        config.colors.text,
+                    );
+                if (config.colors?.textSoft)
+                    document.documentElement.style.setProperty(
+                        "--theme-text-soft",
+                        config.colors.textSoft,
+                    );
+                // paleta de la pantalla de juego (solo claves conocidas)
+                const palette = config.colors?.palette || {};
+                for (const key of PALETTE_KEYS) {
+                    if (palette[key])
+                        document.documentElement.style.setProperty(
+                            `--${key}`,
+                            palette[key],
+                        );
+                }
+                if (config.colors?.logo?.length)
+                    confettiColors = config.colors.logo;
+                themeArt.marker = urlFor(images.marker);
+                themeArt.goal = urlFor(images.goal);
+                updateTrackArt();
+            }
+
+            // Refresca meta/marcador en la barra del juego y,
+            // si el home está visible, en sus tarjetas.
+            function updateTrackArt() {
+                trackMarker.hidden = !themeArt.marker;
+                trackGoal.hidden = !themeArt.goal;
+                if (themeArt.marker) trackMarker.src = themeArt.marker;
+                else trackMarker.removeAttribute("src");
+                if (themeArt.goal) trackGoal.src = themeArt.goal;
+                else trackGoal.removeAttribute("src");
+                if (!homeView.hidden) renderHome();
+            }
+
+            function renderThemeButtons(activeId) {
+                themeButtons.innerHTML = "";
+                const options = [{ id: "", name: "Original" }, ...themes];
+                for (const t of options) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className =
+                        "theme-btn" + (t.id === activeId ? " active" : "");
+                    btn.textContent = t.name;
+                    btn.addEventListener("click", () => selectTheme(t.id));
+                    themeButtons.appendChild(btn);
+                }
+                themeRow.hidden = themes.length === 0;
+            }
+
+            async function selectTheme(id) {
+                try {
+                    localStorage.setItem(THEME_KEY, id);
+                } catch {
+                    /* modo privado: no persistimos la elección */
+                }
+                renderThemeButtons(id);
+                try {
+                    await applyTheme(id);
+                } catch (err) {
+                    // zip roto o sin red: volvemos al aspecto original
+                    console.warn("No se pudo cargar el tema:", err);
+                    clearTheme();
+                    renderThemeButtons("");
+                }
+            }
+
+            async function initThemes() {
+                try {
+                    const res = await fetch(`${THEMES_BASE}themes.json`);
+                    if (!res.ok) return;
+                    themes = await res.json();
+                } catch {
+                    return; // sin manifiesto no hay selector
+                }
+                if (!themes.length) return;
+                let saved = null;
+                try {
+                    saved = localStorage.getItem(THEME_KEY);
+                } catch {
+                    /* modo privado */
+                }
+                // sin elección previa arranca con el primer tema
+                let id = saved === null ? themes[0].id : saved;
+                if (id && !themes.some((t) => t.id === id)) id = "";
+                await selectTheme(id);
+            }
 
             /* ── Utilidades ─────────────────────────────── */
             // Letra base: quita tildes (Á→A) pero conserva la Ñ.
@@ -866,6 +1229,15 @@ const missions = Object.values(missionModules)
                     else if (done > 0) status = "🕹️ En progreso";
                     else status = `🎁 +${m.points} pts al completar`;
 
+                    // meta y marcador del tema también en las tarjetas
+                    const art =
+                        (themeArt.marker
+                            ? `<img class="track-marker" src="${themeArt.marker}" style="left:${pct}%" alt="" />`
+                            : "") +
+                        (themeArt.goal
+                            ? `<img class="track-goal" src="${themeArt.goal}" alt="" />`
+                            : "");
+
                     const card = document.createElement("button");
                     card.type = "button";
                     card.className =
@@ -874,7 +1246,7 @@ const missions = Object.values(missionModules)
                         <span class="m-badge">${m.badge}</span>
                         <span class="m-name">${m.name}</span>
                         <span class="m-desc">${m.description}</span>
-                        <span class="m-track"><span class="m-fill" style="width:${pct}%"></span></span>
+                        <span class="m-track"><span class="m-fill" style="width:${pct}%"></span>${art}</span>
                         <span class="m-meta">
                             <span>📖 ${done}/${total} frases</span>
                             <span>${status}</span>
@@ -978,12 +1350,19 @@ const missions = Object.values(missionModules)
             }
 
             // La barra mide frases completadas dentro de la misión.
+            // El marcador del tema viaja con el borde del relleno.
             function setProgress(done, animate = true) {
-                if (!animate) progressFill.style.transition = "none";
-                progressFill.style.width = `${(done / mission.sentences.length) * 100}%`;
+                const pct = (done / mission.sentences.length) * 100;
+                if (!animate) {
+                    progressFill.style.transition = "none";
+                    trackMarker.style.transition = "none";
+                }
+                progressFill.style.width = `${pct}%`;
+                trackMarker.style.left = `${pct}%`;
                 if (!animate) {
                     void progressFill.offsetWidth;
                     progressFill.style.transition = "";
+                    trackMarker.style.transition = "";
                 }
             }
 
@@ -1247,7 +1626,7 @@ const missions = Object.values(missionModules)
                         .matches
                 )
                     return;
-                const colors = [
+                const colors = confettiColors || [
                     "#ff6b6b",
                     "#ffc53d",
                     "#3fbf66",
@@ -1296,6 +1675,7 @@ const missions = Object.values(missionModules)
             /* ── Inicio ─────────────────────────────────── */
             buildKeyboard();
             showHome();
+            initThemes();
         </script>
     </body>
 </html>

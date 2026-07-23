@@ -1,0 +1,21 @@
+{
+    "name": "Clásico",
+    "colors": {
+        "text": "#2e2a4f",
+        "textSoft": "#7a76a3",
+        "logo": [
+            "#ff6b6b",
+            "#dd9f00",
+            "#3fbf66",
+            "#3fa7f5",
+            "#8f6bf2",
+            "#ff6b6b",
+            "#3fbf66"
+        ]
+    },
+    "images": {
+        "background": "background.webp",
+        "goal": "goal.png",
+        "marker": "marker.png"
+    }
+}
