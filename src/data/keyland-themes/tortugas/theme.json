@@ -1,0 +1,37 @@
+{
+    "name": "Tortugas Ninja",
+    "colors": {
+        "text": "#f4fbff",
+        "textSoft": "#c9ddf2",
+        "palette": {
+            "sun": "#f5891f",
+            "sun-shadow": "#c9660a",
+            "grass": "#6abe45",
+            "grass-shadow": "#4c9430",
+            "grass-light": "#9be34a",
+            "blue": "#1e78c8",
+            "blue-shadow": "#155a99",
+            "grape": "#7a52b5",
+            "grape-shadow": "#5d3f8d",
+            "coral": "#e03a2f",
+            "coral-shadow": "#b02a22",
+            "panel": "#e4f2df",
+            "rim": "#b9d9a6",
+            "tile-rim": "#d4e7c8"
+        },
+        "logo": [
+            "#6abe45",
+            "#1e78c8",
+            "#e03a2f",
+            "#7a52b5",
+            "#f5891f",
+            "#6abe45",
+            "#1e78c8"
+        ]
+    },
+    "images": {
+        "background": "background.webp",
+        "goal": "goal.png",
+        "marker": "marker.png"
+    }
+}

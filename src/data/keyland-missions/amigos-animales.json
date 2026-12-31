@@ -1,0 +1,9 @@
+{
+    "id": "amigos-animales",
+    "order": 2,
+    "name": "Amigos animales",
+    "description": "Escribe sobre gatos, perros y más amigos.",
+    "badge": "🐶",
+    "points": 15,
+    "sentences": ["EL GATO COME", "TENGO UN PERRO", "EL NIÑO SONRÍE", "MI PERRO MUEVE LA COLA"]
+}

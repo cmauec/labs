@@ -1,0 +1,9 @@
+{
+    "id": "primeras-frases",
+    "order": 1,
+    "name": "Primeras frases",
+    "description": "Frases cortitas para calentar los dedos.",
+    "badge": "🐣",
+    "points": 10,
+    "sentences": ["EL SOL BRILLA", "MAMÁ ME AMA", "EL PEZ NADA", "PAPÁ COCINA"]
+}

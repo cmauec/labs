@@ -1,878 +1,1681 @@
+---
+// Cada misión es un JSON independiente en src/data/keyland-missions/.
+// El campo `order` fija su posición en el home (no el nombre del archivo).
+const missionModules = import.meta.glob("../data/keyland-missions/*.json", {
+    eager: true,
+    import: "default",
+});
+
+// Normaliza las frases de cada misión: mayúsculas y sin filas vacías.
+const missions = Object.values(missionModules)
+    .sort((a, b) => a.order - b.order)
+    .map((mission) => ({
+        ...mission,
+        sentences: mission.sentences
+            .map((sentence) => sentence.trim().toUpperCase())
+            .filter(Boolean),
+    }));
+---
+
 <!doctype html>
 <html lang="es">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Práctica de Escritura</title>
-        <style>
-            @import url("https://fonts.googleapis.com/css2?family=Comic+Relief:wght@400;700&family=Indie+Flower&family=Luckiest+Guy&family=Roboto:wght@400;700&display=swap");
-        </style>
-        <style>
+        <title>Keyland · Práctica de Escritura</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&family=Nunito:wght@700;800&display=swap"
+            rel="stylesheet"
+        />
+        <style is:inline>
             * {
                 margin: 0;
                 padding: 0;
                 box-sizing: border-box;
             }
 
+            :root {
+                --font-display: "Quicksand", system-ui, sans-serif;
+                --font-body: "Nunito", system-ui, sans-serif;
+                --ink: #2e2a4f;
+                --ink-soft: #7a76a3;
+                --paper: #ffffff;
+                --coral: #ff6b6b;
+                --coral-shadow: #d94f4f;
+                --sun: #ffc53d;
+                --sun-shadow: #dd9f00;
+                --grass: #3fbf66;
+                --grass-shadow: #2e9e4f;
+                --blue: #3fa7f5;
+                --blue-shadow: #2f87cc;
+                --grape: #8f6bf2;
+                --grape-shadow: #7452d4;
+                --panel: #eaf1fe;
+                --rim: #c9d6f2;
+                --tile-rim: #e3e9f7;
+                --tile: clamp(46px, 6.5vw, 72px);
+            }
+
             body {
-                font-family: "Comic Relief", system-ui;
-                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-                min-height: 100vh;
-                display: flex;
-                justify-content: center;
-                align-items: flex-start;
-                padding: 20px;
+                font-family: var(--font-body);
                 font-weight: 700;
-                gap: 20px;
+                color: var(--ink);
+                background: linear-gradient(
+                    180deg,
+                    #bae3ff 0%,
+                    #e7f5ff 55%,
+                    #fff6e5 100%
+                );
+                background-attachment: fixed;
+                min-height: 100vh;
+                padding: 16px 20px 90px;
             }
 
-            .main-container {
+            /* Con tema activo el fondo es la imagen del zip. */
+            body.themed-bg {
+                background-image: var(--theme-bg);
+                background-size: cover;
+                background-position: center bottom;
+            }
+
+            body.themed-bg .cloud {
+                display: none;
+            }
+
+            /* ── Nubes de fondo ─────────────────────────── */
+            .cloud {
+                position: fixed;
+                background: rgba(255, 255, 255, 0.85);
+                border-radius: 999px;
+                z-index: -1;
+                animation: drift 70s linear infinite alternate;
+            }
+
+            .cloud::before,
+            .cloud::after {
+                content: "";
+                position: absolute;
+                background: inherit;
+                border-radius: 50%;
+            }
+
+            .cloud-1 {
+                width: 180px;
+                height: 54px;
+                top: 8%;
+                left: 6%;
+            }
+
+            .cloud-1::before {
+                width: 70px;
+                height: 70px;
+                top: -32px;
+                left: 28px;
+            }
+
+            .cloud-1::after {
+                width: 50px;
+                height: 50px;
+                top: -22px;
+                left: 92px;
+            }
+
+            .cloud-2 {
+                width: 140px;
+                height: 44px;
+                top: 22%;
+                right: 8%;
+                animation-duration: 90s;
+                animation-delay: -30s;
+            }
+
+            .cloud-2::before {
+                width: 55px;
+                height: 55px;
+                top: -26px;
+                left: 22px;
+            }
+
+            .cloud-2::after {
+                width: 40px;
+                height: 40px;
+                top: -18px;
+                left: 72px;
+            }
+
+            @keyframes drift {
+                from {
+                    transform: translateX(-40px);
+                }
+
+                to {
+                    transform: translateX(40px);
+                }
+            }
+
+            /* ── Cabecera ───────────────────────────────── */
+            .topbar {
+                max-width: 1100px;
+                margin: 0 auto 22px;
                 display: flex;
-                gap: 20px;
-                max-width: 1400px;
-                width: 100%;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                flex-wrap: wrap;
             }
 
-            .container {
-                background: white;
-                border-radius: 20px;
-                padding: 30px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-                flex: 2;
+            .logo {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 2.4rem;
+                letter-spacing: 1px;
+                display: flex;
+                align-items: baseline;
+                gap: 10px;
             }
 
-            .history-container {
-                background: white;
-                border-radius: 20px;
-                padding: 20px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-                flex: 1;
-                max-height: 80vh;
-                overflow-y: auto;
+            /* El tema puede redefinir --logo-N desde su theme.json. */
+            .logo .k1 { color: var(--logo-1, var(--coral)); }
+            .logo .k2 { color: var(--logo-2, var(--sun-shadow)); }
+            .logo .k3 { color: var(--logo-3, var(--grass)); }
+            .logo .k4 { color: var(--logo-4, var(--blue)); }
+            .logo .k5 { color: var(--logo-5, var(--grape)); }
+            .logo .k6 { color: var(--logo-6, var(--coral)); }
+            .logo .k7 { color: var(--logo-7, var(--grass)); }
+
+            /* Los textos que quedan directamente sobre el fondo
+               usan --theme-text/-soft: el tema los aclara u oscurece
+               según su imagen. Dentro de las tarjetas no aplican. */
+            .logo small {
+                font-family: var(--font-body);
+                font-size: 1.1rem;
+                font-weight: 800;
+                color: var(--theme-text-soft, var(--ink-soft));
+                letter-spacing: 0;
             }
 
-            h1 {
+            .chips {
+                display: flex;
+                gap: 10px;
+            }
+
+            .star-chip {
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                box-shadow: 0 4px 0 var(--rim);
+                border-radius: 999px;
+                padding: 10px 22px;
+                font-family: var(--font-display);
+                font-size: 1.2rem;
+                white-space: nowrap;
+            }
+
+            /* ── Distribución ───────────────────────────── */
+            .layout {
+                max-width: 1100px;
+                margin: 0 auto;
+            }
+
+            .card {
+                background: var(--paper);
+                border-radius: 28px;
+                box-shadow:
+                    0 12px 30px rgba(46, 42, 79, 0.12),
+                    0 4px 0 rgba(46, 42, 79, 0.05);
+                padding: 36px;
+            }
+
+            /* ── Home de misiones ───────────────────────── */
+            .home-title {
+                font-family: var(--font-display);
+                font-size: 1.7rem;
                 text-align: center;
-                color: #4a5568;
-                margin-bottom: 30px;
-                font-size: 2rem;
+                color: var(--theme-text, var(--ink));
+                margin-bottom: 6px;
             }
 
-            .sentence-display {
-                background: #f7fafc;
-                border: 3px solid #e2e8f0;
-                border-radius: 15px;
-                padding: 20px;
-                margin-bottom: 30px;
+            .home-sub {
                 text-align: center;
-                font-size: 2.5rem;
-                font-weight: bold;
-                letter-spacing: 3px;
-                min-height: 80px;
+                color: var(--theme-text-soft, var(--ink-soft));
+                margin-bottom: 16px;
+            }
+
+            .points-note {
+                max-width: 520px;
+                margin: 0 auto 24px;
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                border-radius: 16px;
+                padding: 12px 16px;
+                color: var(--ink-soft);
+                font-size: 0.85rem;
+                line-height: 1.4;
+                text-align: center;
+            }
+
+            .points-note strong {
+                color: var(--ink);
+            }
+
+            /* ── Selector de tema ───────────────────────── */
+            .theme-row {
                 display: flex;
                 align-items: center;
                 justify-content: center;
                 flex-wrap: wrap;
-                gap: 5px;
+                gap: 10px;
+                margin-bottom: 24px;
             }
 
-            .letter {
-                display: inline-block;
-                transition: all 0.3s ease;
-                padding: 5px;
-                border-radius: 8px;
+            .theme-label {
+                color: var(--theme-text-soft, var(--ink-soft));
+                font-size: 0.95rem;
             }
 
-            .letter.completed {
-                background: linear-gradient(45deg, #48bb78, #38a169);
-                color: white;
-                transform: scale(1.1);
-                box-shadow: 0 4px 15px rgba(72, 187, 120, 0.4);
+            #themeButtons {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
             }
 
-            .letter.current {
-                background: linear-gradient(45deg, #ed8936, #dd6b20);
-                color: white;
-                animation: pulse 1s infinite;
-                transform: scale(1.2);
+            .theme-btn {
+                font: inherit;
+                font-family: var(--font-display);
+                font-size: 1rem;
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                box-shadow: 0 3px 0 var(--rim);
+                border-radius: 999px;
+                padding: 8px 18px;
+                color: var(--ink);
+                cursor: pointer;
+                transition:
+                    transform 0.08s ease,
+                    box-shadow 0.08s ease;
             }
 
-            @keyframes pulse {
-                0% {
-                    transform: scale(1.2);
-                }
-
-                50% {
-                    transform: scale(1.3);
-                }
-
-                100% {
-                    transform: scale(1.2);
-                }
+            .theme-btn:active {
+                transform: translateY(3px);
+                box-shadow: 0 0 0 var(--rim);
             }
 
-            .input-section {
-                margin-bottom: 30px;
+            .theme-btn:focus-visible {
+                outline: 3px solid var(--blue);
+                outline-offset: 2px;
             }
 
-            .input-area {
-                width: 100%;
-                font-size: 2rem;
-                padding: 15px;
-                border: 3px solid #cbd5e0;
-                border-radius: 10px;
-                font-family: "Comic Relief", system-ui;
-                background: #f7fafc;
-                text-transform: uppercase;
-                letter-spacing: 2px;
+            .theme-btn.active {
+                background: var(--sun);
+                border-color: var(--sun-shadow);
+                box-shadow: 0 3px 0 var(--sun-shadow);
+            }
+
+            .mission-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 18px;
+            }
+
+            .mission-card {
+                font: inherit;
+                background: var(--paper);
+                border: 3px solid var(--rim);
+                box-shadow: 0 6px 0 var(--rim);
+                border-radius: 24px;
+                padding: 22px;
+                text-align: left;
+                color: var(--ink);
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                cursor: pointer;
+                transition:
+                    transform 0.12s ease,
+                    box-shadow 0.12s ease;
+            }
+
+            .mission-card:hover {
+                transform: translateY(-3px);
+            }
+
+            .mission-card:active {
+                transform: translateY(2px);
+                box-shadow: 0 2px 0 var(--rim);
+            }
+
+            .mission-card:focus-visible {
+                outline: 3px solid var(--blue);
+                outline-offset: 2px;
+            }
+
+            .mission-card.completed {
+                border-color: var(--grass);
+                box-shadow: 0 6px 0 var(--grass-shadow);
+            }
+
+            .m-badge {
+                font-size: 2.3rem;
+                line-height: 1;
+            }
+
+            .m-name {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 1.35rem;
+            }
+
+            .m-desc {
+                color: var(--ink-soft);
+                font-size: 0.95rem;
+                font-weight: 700;
+                min-height: 2.5em;
+            }
+
+            .m-track {
+                position: relative;
+                height: 14px;
+                background: var(--panel);
+                border-radius: 999px;
+            }
+
+            .m-fill {
+                display: block;
+                height: 100%;
+                max-width: 100%;
+                background: linear-gradient(
+                    90deg,
+                    var(--grass),
+                    var(--grass-light, #7fd94f)
+                );
+                border-radius: 999px;
+            }
+
+            .m-meta {
+                display: flex;
+                justify-content: space-between;
+                gap: 8px;
+                font-size: 0.9rem;
+                font-weight: 800;
+                color: var(--ink-soft);
+            }
+
+            /* ── Zona de juego ──────────────────────────── */
+            .game-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 20px;
+                flex-wrap: wrap;
+            }
+
+            .mission-title {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 1.4rem;
                 text-align: center;
+                flex: 1;
             }
 
-            .input-area:focus {
-                outline: none;
-                border-color: #4299e1;
-                box-shadow: 0 0 10px rgba(66, 153, 225, 0.3);
-            }
-
-            .keyboard-helper {
-                background: #2d3748;
-                border-radius: 15px;
-                padding: 20px;
-                margin-top: 20px;
-            }
-
-            .keyboard-title {
-                color: white;
+            .prompt-label {
                 text-align: center;
-                margin-bottom: 15px;
-                font-size: 1.2rem;
+                font-size: 1.3rem;
+                color: var(--ink-soft);
+                margin-bottom: 20px;
             }
 
-            .keyboard-row {
+            .sentence {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+                min-height: calc(var(--tile) * 1.15);
+                margin-bottom: 26px;
+            }
+
+            .tile {
+                width: var(--tile);
+                height: calc(var(--tile) * 1.15);
+                display: grid;
+                place-items: center;
+                background: var(--paper);
+                border: 3px solid var(--tile-rim);
+                border-radius: 14px;
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: calc(var(--tile) * 0.55);
+                color: var(--ink-soft);
+                transition: transform 0.15s ease;
+            }
+
+            .tile.space {
+                width: calc(var(--tile) * 0.45);
+                background: transparent;
+                border-color: transparent;
+            }
+
+            .tile.done {
+                background: var(--grass);
+                border-color: var(--grass-shadow);
+                color: #fff;
+                animation: pop 0.3s ease;
+            }
+
+            .tile.space.done {
+                background: transparent;
+                border-color: transparent;
+            }
+
+            .tile.now {
+                background: var(--sun);
+                border-color: var(--sun-shadow);
+                color: var(--ink);
+                animation: bob 1s ease-in-out infinite;
+            }
+
+            .tile.shake {
+                animation: shake 0.3s ease;
+            }
+
+            @keyframes pop {
+                0% { transform: scale(0.7); }
+                60% { transform: scale(1.15); }
+                100% { transform: scale(1); }
+            }
+
+            @keyframes bob {
+                0%, 100% { transform: translateY(0); }
+                50% { transform: translateY(-7px); }
+            }
+
+            @keyframes shake {
+                0%, 100% { transform: translateX(0); }
+                25% { transform: translateX(-6px); }
+                75% { transform: translateX(6px); }
+            }
+
+            .progress-row {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                margin-bottom: 26px;
+            }
+
+            .track {
+                position: relative;
+                flex: 1;
+                height: 20px;
+                background: var(--panel);
+                border-radius: 999px;
+            }
+
+            .fill {
+                height: 100%;
+                width: 0%;
+                max-width: 100%;
+                background: linear-gradient(
+                    90deg,
+                    var(--grass),
+                    var(--grass-light, #7fd94f)
+                );
+                border-radius: 999px;
+                transition: width 0.25s ease;
+            }
+
+            /* ── Imágenes del tema en la barra ──────────── */
+            .track-marker,
+            .track-goal {
+                position: absolute;
+                top: 50%;
+                height: 48px;
+                width: auto;
+                transform: translate(-50%, -50%);
+                pointer-events: none;
+                z-index: 1;
+                filter: drop-shadow(0 2px 2px rgba(46, 42, 79, 0.25));
+            }
+
+            .track-marker {
+                transition: left 0.25s ease;
+            }
+
+            .track-goal {
+                left: auto;
+                right: 0;
+                transform: translate(40%, -50%);
+            }
+
+            .m-track .track-marker,
+            .m-track .track-goal {
+                height: 32px;
+            }
+
+            .chip {
+                background: var(--panel);
+                border-radius: 999px;
+                padding: 8px 20px;
+                font-family: var(--font-display);
+                font-size: 1.15rem;
+                white-space: nowrap;
+            }
+
+            /* ── Teclado de juguete ─────────────────────── */
+            .keyboard {
+                background: var(--panel);
+                border-radius: 22px;
+                padding: 18px;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .kb-row {
                 display: flex;
                 justify-content: center;
-                gap: 5px;
-                margin-bottom: 8px;
+                gap: 8px;
             }
 
             .key {
-                background: #4a5568;
-                color: white;
-                border: none;
-                border-radius: 8px;
-                padding: 12px;
-                font-size: 1.1rem;
-                font-weight: bold;
-                min-width: 45px;
+                background: var(--paper);
+                border: 2px solid var(--rim);
+                box-shadow: 0 4px 0 var(--rim);
+                border-radius: 14px;
+                min-width: clamp(34px, 8vw, 60px);
+                padding: 12px 0;
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: clamp(1rem, 2.2vw, 1.4rem);
+                color: var(--ink);
                 cursor: pointer;
-                transition: all 0.3s ease;
-                font-family: "Comic Relief", system-ui;
+                transition:
+                    transform 0.08s ease,
+                    box-shadow 0.08s ease;
             }
 
-            .key:hover {
-                background: #718096;
-                transform: translateY(-2px);
-            }
-
-            .key.highlight {
-                background: linear-gradient(45deg, #f56565, #e53e3e);
-                animation: glow 1s infinite alternate;
-                transform: scale(1.2);
-                box-shadow: 0 0 20px rgba(245, 101, 101, 0.6);
+            .key:active,
+            .key.pressed {
+                transform: translateY(4px);
+                box-shadow: 0 0 0 var(--rim);
             }
 
             .key.space {
-                min-width: 200px;
+                min-width: clamp(160px, 34vw, 320px);
             }
 
-            @keyframes glow {
-                from {
-                    box-shadow: 0 0 20px rgba(245, 101, 101, 0.6);
-                }
-
-                to {
-                    box-shadow: 0 0 30px rgba(245, 101, 101, 0.9);
-                }
+            .key.highlight {
+                background: var(--sun);
+                border-color: var(--sun-shadow);
+                box-shadow: 0 4px 0 var(--sun-shadow);
+                animation: bob 0.8s ease-in-out infinite;
             }
 
-            .controls {
-                text-align: center;
-                margin-top: 20px;
+            .key:focus-visible,
+            .btn:focus-visible {
+                outline: 3px solid var(--blue);
+                outline-offset: 2px;
             }
 
+            /* ── Botones ────────────────────────────────── */
             .btn {
-                background: linear-gradient(45deg, #4299e1, #3182ce);
-                color: white;
-                border: none;
-                padding: 12px 24px;
-                font-size: 1.1rem;
-                border-radius: 10px;
-                cursor: pointer;
-                margin: 0 10px;
-                transition: all 0.3s ease;
-                font-family: "Roboto", sans-serif;
-            }
-
-            .btn:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(66, 153, 225, 0.4);
-            }
-
-            .progress {
-                text-align: center;
-                margin-top: 20px;
+                font-family: var(--font-display);
+                font-weight: 700;
                 font-size: 1.2rem;
-                color: #4a5568;
+                color: #fff;
+                border: none;
+                border-radius: 18px;
+                padding: 14px 26px;
+                cursor: pointer;
+                background: var(--btn-bg, var(--blue));
+                box-shadow: 0 4px 0 var(--btn-shadow, var(--blue-shadow));
+                transition:
+                    transform 0.08s ease,
+                    box-shadow 0.08s ease;
             }
 
-            .timer {
-                text-align: center;
-                margin-top: 15px;
-                font-size: 1.4rem;
-                color: #2d3748;
-                background: linear-gradient(45deg, #ffd89b, #19547b);
-                -webkit-background-clip: text;
-                -webkit-text-fill-color: transparent;
-                background-clip: text;
-                font-weight: bold;
+            .btn:active {
+                transform: translateY(4px);
+                box-shadow: 0 0 0 var(--btn-shadow, var(--blue-shadow));
             }
 
-            .time-record {
-                text-align: center;
-                margin-top: 10px;
+            .btn-purple {
+                --btn-bg: var(--grape);
+                --btn-shadow: var(--grape-shadow);
+            }
+
+            .btn-small {
                 font-size: 1rem;
-                color: #718096;
-                background: #f7fafc;
-                padding: 10px;
-                border-radius: 10px;
-                border: 2px solid #e2e8f0;
+                padding: 10px 18px;
             }
 
-            .celebration {
+            /* ── Celebración ────────────────────────────── */
+            .overlay {
                 position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: linear-gradient(45deg, #48bb78, #38a169);
-                color: white;
-                padding: 30px;
-                border-radius: 20px;
-                font-size: 2rem;
+                inset: 0;
+                display: grid;
+                place-items: center;
+                background: rgba(46, 42, 79, 0.4);
                 z-index: 1000;
-                text-align: center;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+                padding: 20px;
+            }
+
+            .overlay[hidden] {
                 display: none;
             }
 
-            .history-title {
+            .celebration-card {
+                background: var(--paper);
+                border-radius: 28px;
+                padding: 36px 48px;
                 text-align: center;
-                color: #4a5568;
-                margin-bottom: 20px;
-                font-size: 1.5rem;
-                border-bottom: 3px solid #e2e8f0;
-                padding-bottom: 10px;
+                box-shadow: 0 20px 50px rgba(46, 42, 79, 0.35);
+                animation: pop 0.35s ease;
+                max-width: 90vw;
             }
 
-            .history-item {
-                background: linear-gradient(45deg, #f7fafc, #edf2f7);
-                border: 2px solid #e2e8f0;
-                border-radius: 15px;
-                padding: 15px;
-                margin-bottom: 15px;
-                transition: all 0.3s ease;
-            }
-
-            .history-item:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            }
-
-            .history-sentence {
-                font-size: 1.1rem;
-                font-weight: bold;
-                color: #2d3748;
+            .celebration-stars {
+                font-size: 3rem;
                 margin-bottom: 8px;
-                text-align: center;
             }
 
-            .history-time {
-                font-size: 0.9rem;
-                color: #718096;
-                text-align: center;
-                background: linear-gradient(45deg, #4299e1, #3182ce);
-                color: white;
-                padding: 5px 10px;
-                border-radius: 20px;
-                display: inline-block;
+            .celebration-text {
+                font-family: var(--font-display);
+                font-weight: 700;
+                font-size: 2rem;
+                margin-bottom: 6px;
             }
 
-            .history-empty {
-                text-align: center;
-                color: #a0aec0;
-                font-style: italic;
-                margin-top: 50px;
+            .celebration-sub {
+                color: var(--ink-soft);
+                font-size: 1.1rem;
+                margin-bottom: 16px;
             }
 
-            @media (max-width: 1200px) {
-                .main-container {
-                    flex-direction: column;
+            .celebration-actions {
+                display: flex;
+                gap: 12px;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .confetti-piece {
+                position: fixed;
+                top: -20px;
+                width: 10px;
+                height: 16px;
+                border-radius: 3px;
+                z-index: 1200;
+                animation: fall linear forwards;
+                pointer-events: none;
+            }
+
+            @keyframes fall {
+                to {
+                    transform: translateY(110vh) rotate(720deg);
+                }
+            }
+
+            @media (max-width: 980px) {
+                .card {
+                    padding: 24px;
                 }
 
-                .history-container {
-                    max-height: 300px;
+                .logo {
+                    font-size: 1.6rem;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                *,
+                *::before,
+                *::after {
+                    animation: none !important;
+                    transition: none !important;
                 }
             }
         </style>
     </head>
 
     <body>
-        <div class="main-container">
-            <div class="container">
-                <h1>🌟 Práctica de Escritura 🌟</h1>
+        <div class="cloud cloud-1" aria-hidden="true"></div>
+        <div class="cloud cloud-2" aria-hidden="true"></div>
 
-                <div class="sentence-display" id="sentenceDisplay"></div>
-
-                <div class="input-section">
-                    <input
-                        type="text"
-                        class="input-area"
-                        id="inputArea"
-                        placeholder="Escribe aquí..."
-                        autocomplete="off"
-                    />
+        <header class="topbar">
+            <div class="logo">
+                <span
+                    ><span class="k1">K</span><span class="k2">e</span><span
+                        class="k3">y</span
+                    ><span class="k4">l</span><span class="k5">a</span><span
+                        class="k6">n</span
+                    ><span class="k7">d</span></span
+                >
+                <small>práctica de escritura</small>
+            </div>
+            <div class="chips">
+                <div
+                    class="star-chip"
+                    id="missionChip"
+                    title="Puntos de esta misión"
+                    hidden
+                >
+                    ⭐ Misión: 0
                 </div>
-
-                <div class="keyboard-helper">
-                    <div class="keyboard-title">🎯 Encuentra esta tecla:</div>
-                    <div class="keyboard-row">
-                        <button class="key" data-key="Q">Q</button>
-                        <button class="key" data-key="W">W</button>
-                        <button class="key" data-key="E">E</button>
-                        <button class="key" data-key="R">R</button>
-                        <button class="key" data-key="T">T</button>
-                        <button class="key" data-key="Y">Y</button>
-                        <button class="key" data-key="U">U</button>
-                        <button class="key" data-key="I">I</button>
-                        <button class="key" data-key="O">O</button>
-                        <button class="key" data-key="P">P</button>
-                        <button class="key" data-key="P">[</button>
-                        <button class="key" data-key="P">]</button>
-                    </div>
-                    <div class="keyboard-row">
-                        <button class="key" data-key="A">A</button>
-                        <button class="key" data-key="S">S</button>
-                        <button class="key" data-key="D">D</button>
-                        <button class="key" data-key="F">F</button>
-                        <button class="key" data-key="G">G</button>
-                        <button class="key" data-key="H">H</button>
-                        <button class="key" data-key="J">J</button>
-                        <button class="key" data-key="K">K</button>
-                        <button class="key" data-key="L">L</button>
-                        <button class="key" data-key="K">;</button>
-                        <button class="key" data-key="L">'</button>
-                    </div>
-                    <div class="keyboard-row">
-                        <button class="key" data-key="Z">Z</button>
-                        <button class="key" data-key="X">X</button>
-                        <button class="key" data-key="C">C</button>
-                        <button class="key" data-key="V">V</button>
-                        <button class="key" data-key="B">B</button>
-                        <button class="key" data-key="N">N</button>
-                        <button class="key" data-key="M">M</button>
-                        <button class="key" data-key="M">,</button>
-                        <button class="key" data-key="M">.</button>
-                        <button class="key" data-key="M">/</button>
-                    </div>
-                    <div class="keyboard-row">
-                        <button class="key space" data-key=" ">ESPACIO</button>
-                    </div>
-                </div>
-
-                <div class="controls">
-                    <button class="btn" onclick="newSentence()"
-                        >📝 Nueva Oración</button
-                    >
-                    <button class="btn" onclick="resetProgress()"
-                        >🔄 Reiniciar</button
-                    >
-                    <button class="btn" onclick="speakSentence()"
-                        >🔊 Repetir Frase</button
-                    >
-                </div>
-
-                <div class="progress" id="progress">¡Empieza a escribir!</div>
-                <div class="timer" id="timer">00:00</div>
-                <div class="time-record" id="timeRecord">
-                    Tiempo transcurrido: 0 segundos
+                <div
+                    class="star-chip"
+                    id="totalChip"
+                    title="Puntos de todas las misiones"
+                >
+                    🌟 Total: 0
                 </div>
             </div>
+        </header>
 
-            <div class="history-container">
-                <div class="history-title">📋 Frases Completadas</div>
-                <div id="historyList">
-                    <div class="history-empty">
-                        ¡Completa tu primera frase para verla aquí!
+        <main class="layout">
+            <section id="homeView">
+                <h1 class="home-title">Elige tu misión 🗺️</h1>
+                <p class="home-sub">
+                    Completa las frases de cada misión para ganar puntos y
+                    badges.
+                </p>
+                <p class="points-note">
+                    ⚡ <strong>Puntos extra por velocidad:</strong> cada frase
+                    da <strong>1, 2 o 3 puntos</strong> según lo rápido que
+                    escribas. Mientras menos tardes por letra, más puntos ganas.
+                    Al terminar la misión sumas además el bono de regalo 🎁.
+                </p>
+                <div class="theme-row" id="themeRow" hidden>
+                    <span class="theme-label">🎨 Tema:</span>
+                    <span id="themeButtons"></span>
+                </div>
+                <div class="mission-grid" id="missionGrid"></div>
+            </section>
+
+            <section class="card game" id="gameView" hidden>
+                <div class="game-head">
+                    <button
+                        class="btn btn-small"
+                        id="btnBack"
+                        type="button"
+                        title="Volver a las misiones">🏠 Misiones</button
+                    >
+                    <div class="mission-title" id="missionTitle"></div>
+                    <div
+                        class="chip"
+                        id="timer"
+                        title="Tiempo de la misión completa"
+                    >
+                        ⏱ 0:00
                     </div>
+                </div>
+
+                <p class="prompt-label" id="promptLabel">
+                    Escribe la frase 👇
+                </p>
+
+                <div class="sentence" id="sentenceDisplay"></div>
+
+                <div class="progress-row">
+                    <div class="track">
+                        <div class="fill" id="progressFill"></div>
+                        <img class="track-marker" id="trackMarker" alt="" hidden />
+                        <img class="track-goal" id="trackGoal" alt="" hidden />
+                    </div>
+                    <div
+                        class="chip"
+                        id="remainingChip"
+                        title="Frases que quedan en la misión"
+                    >
+                        📚 Quedan 0 frases
+                    </div>
+                </div>
+
+                <div class="keyboard" id="keyboard" aria-label="Teclado de ayuda">
+                </div>
+            </section>
+        </main>
+
+        <div class="overlay" id="celebration" hidden>
+            <div class="celebration-card">
+                <div class="celebration-stars" id="celebStars">⭐⭐⭐</div>
+                <div class="celebration-text" id="celebText">¡Muy bien!</div>
+                <div class="celebration-sub" id="celebSub"></div>
+                <div class="celebration-actions" id="celebActions" hidden>
+                    <button class="btn btn-purple" id="btnNext" type="button"
+                        >👉 Siguiente frase</button
+                    >
+                    <button class="btn btn-purple" id="btnReplay" type="button"
+                        >🔄 Jugar otra vez</button
+                    >
+                    <button class="btn" id="btnGoHome" type="button"
+                        >🏠 Ir a misiones</button
+                    >
                 </div>
             </div>
         </div>
 
-        <div class="celebration" id="celebration">
-            🎉 ¡Excelente trabajo! 🎉<br />
-            <small>¡Has completado la oración!</small>
-        </div>
 
-        <script>
-            const sentences = [
-                "EL GATO COME",
-                "ME GUSTA JUGAR",
-                "EL SOL BRILLA",
-                "MAMA ME AMA",
-                "VOY AL PARQUE",
-                "TENGO UN PERRO",
-                "LA CASA ES AZUL",
-                "COMO FRUTAS",
-                "LEO UN LIBRO",
-                "JUEGO CON PELOTAS",
+        <script is:inline define:vars={{ MISSIONS: missions }}>
+            /* ── Datos ──────────────────────────────────── */
+            // MISSIONS llega inyectado desde src/data/keyland-missions/*.json
+
+            const KB_ROWS = ["QWERTYUIOP", "ASDFGHJKLÑ", "ZXCVBNM"];
+            const STORE_KEY = "keyland_progress_v2";
+            const TILE_MAX = 72;
+            // Por debajo de este tamaño la frase puede partirse en dos líneas.
+            const TILE_MIN = 28;
+
+            /* ── Progreso guardado ──────────────────────── */
+            // Por misión: { done, completed, points, elapsed }.
+            // El JSON define las misiones; lo que el niño avanza vive aquí.
+            function loadStore() {
+                try {
+                    const raw = JSON.parse(localStorage.getItem(STORE_KEY));
+                    if (raw && typeof raw === "object" && raw.missions)
+                        return raw;
+                } catch {
+                    /* datos corruptos: empezamos de cero */
+                }
+                return { missions: {} };
+            }
+
+            const store = loadStore();
+
+            function saveStore() {
+                try {
+                    localStorage.setItem(STORE_KEY, JSON.stringify(store));
+                } catch {
+                    /* modo privado: seguimos sin persistir */
+                }
+            }
+
+            function missionState(id) {
+                if (!store.missions[id]) {
+                    store.missions[id] = {
+                        done: 0,
+                        completed: false,
+                        points: 0,
+                        elapsed: 0,
+                    };
+                }
+                return store.missions[id];
+            }
+
+            function totalPoints() {
+                return Object.values(store.missions).reduce(
+                    (sum, m) => sum + (m.points || 0),
+                    0,
+                );
+            }
+
+            /* ── Estado de la partida ───────────────────── */
+            let mission = null; // definición (del JSON)
+            let mstate = null; // progreso guardado de la misión
+            let isReplay = false; // repetición: no suma puntos
+            let sIndex = 0; // frase actual dentro de la misión
+            let currentSentence = "";
+            let pos = 0;
+            let locked = true;
+            // Cronómetro de misión: acumulado + tramo en curso.
+            let elapsedBase = 0;
+            let runStart = null;
+            let phraseStart = null; // solo para las estrellas de la frase
+            let timerInterval = null;
+
+            const $ = (id) => document.getElementById(id);
+            const homeView = $("homeView");
+            const gameView = $("gameView");
+            const missionGrid = $("missionGrid");
+            const missionTitle = $("missionTitle");
+            const missionChip = $("missionChip");
+            const totalChip = $("totalChip");
+            const sentenceDisplay = $("sentenceDisplay");
+            const progressFill = $("progressFill");
+            const timerEl = $("timer");
+            const remainingChip = $("remainingChip");
+            const celebration = $("celebration");
+            const celebStars = $("celebStars");
+            const celebText = $("celebText");
+            const celebSub = $("celebSub");
+            const celebActions = $("celebActions");
+            const btnNext = $("btnNext");
+            const btnReplay = $("btnReplay");
+            const btnGoHome = $("btnGoHome");
+            const btnBack = $("btnBack");
+            const keyboardEl = $("keyboard");
+            const themeRow = $("themeRow");
+            const themeButtons = $("themeButtons");
+            const trackMarker = $("trackMarker");
+            const trackGoal = $("trackGoal");
+
+            /* ── Temas ──────────────────────────────────── */
+            // Un tema es un .zip en /keyland/themes/ que contiene
+            // theme.json (colores del logo) e imágenes: fondo del
+            // juego, meta y marcador de la barra de progreso.
+            const THEME_KEY = "keyland_theme";
+            const THEMES_BASE = "/keyland/themes/";
+
+            let themes = []; // manifiesto: [{ id, name }]
+            const themeArt = { marker: null, goal: null };
+            let themeBlobUrls = [];
+            let confettiColors = null; // null = colores por defecto
+
+            // Variables de la pantalla de juego que un tema puede
+            // sobreescribir vía colors.palette (lista blanca).
+            const PALETTE_KEYS = [
+                "ink",
+                "ink-soft",
+                "paper",
+                "coral",
+                "coral-shadow",
+                "sun",
+                "sun-shadow",
+                "grass",
+                "grass-shadow",
+                "grass-light",
+                "blue",
+                "blue-shadow",
+                "grape",
+                "grape-shadow",
+                "panel",
+                "rim",
+                "tile-rim",
             ];
 
-            let currentSentence = "";
-            let currentPosition = 0;
-            let userInput = "";
-            let startTime = 0;
-            let timer = null;
-            let completedSentences = []; // Array para almacenar frases completadas
-            let availableSentences = [...sentences]; // Copia de las frases disponibles
-
-            const sentenceDisplay = document.getElementById("sentenceDisplay");
-            const inputArea = document.getElementById("inputArea");
-            const progress = document.getElementById("progress");
-            const celebration = document.getElementById("celebration");
-            const timerDisplay = document.getElementById("timer");
-            const timeRecord = document.getElementById("timeRecord");
-            const historyList = document.getElementById("historyList");
-
-            function initializeApp() {
-                // Cargar las voces disponibles
-                if ("speechSynthesis" in window) {
-                    // Las voces pueden no estar disponibles inmediatamente
-                    speechSynthesis.addEventListener("voiceschanged", () => {
-                        console.log("Voces cargadas");
-                    });
-                }
-
-                newSentence();
-                inputArea.addEventListener("input", handleInput);
-                inputArea.addEventListener("keydown", preventBackspace);
-
-                // Hacer clic en las teclas del teclado virtual
-                document.querySelectorAll(".key").forEach((key) => {
-                    key.addEventListener("click", () => {
-                        const letter = key.dataset.key;
-                        simulateKeyPress(letter);
-                    });
-                });
-
-                // Enfocar la caja de texto al iniciar
-                setTimeout(() => {
-                    inputArea.focus();
-                }, 1500);
+            function inflateRaw(bytes) {
+                const stream = new Blob([bytes])
+                    .stream()
+                    .pipeThrough(new DecompressionStream("deflate-raw"));
+                return new Response(stream).arrayBuffer();
             }
 
-            function newSentence() {
-                // Si no hay frases disponibles, mostrar mensaje de finalización
-                if (availableSentences.length === 0) {
-                    showAllCompletedMessage();
-                    return;
-                }
-
-                // Seleccionar una frase aleatoria de las disponibles
-                const randomIndex = Math.floor(
-                    Math.random() * availableSentences.length,
-                );
-                currentSentence = availableSentences[randomIndex];
-
-                currentPosition = 0;
-                userInput = "";
-                inputArea.value = "";
-                displaySentence();
-                updateKeyboardHighlight();
-                updateProgress();
-                speakSentence();
-
-                // Enfocar automáticamente la caja de texto
-                setTimeout(() => {
-                    inputArea.focus();
-                }, 1000); // Esperar un poco para que termine de hablar la frase
-
-                startTime = Date.now();
-                if (timer) {
-                    clearInterval(timer);
-                }
-                timer = setInterval(updateTimer, 100);
-            }
-
-            function speakSentence() {
-                if ("speechSynthesis" in window) {
-                    const utterance = new SpeechSynthesisUtterance(
-                        currentSentence,
-                    );
-                    utterance.rate = 0.7; // Velocidad más lenta
-                    utterance.pitch = 1.3; // Tono más agudo para voz infantil
-                    utterance.volume = 0.8;
-
-                    // Intentar encontrar una voz femenina o infantil
-                    const voices = speechSynthesis.getVoices();
-                    const childVoice = voices.find(
-                        (voice) =>
-                            voice.name.includes("child") ||
-                            voice.name.includes("niña") ||
-                            voice.name.includes("niño") ||
-                            (voice.gender === "female" &&
-                                voice.lang.startsWith("es")),
-                    );
-
-                    if (childVoice) {
-                        utterance.voice = childVoice;
-                    } else {
-                        // Buscar cualquier voz en español
-                        const spanishVoice = voices.find((voice) =>
-                            voice.lang.startsWith("es"),
-                        );
-                        if (spanishVoice) {
-                            utterance.voice = spanishVoice;
-                        }
-                    }
-
-                    speechSynthesis.speak(utterance);
-                }
-            }
-
-            function speakCelebration() {
-                if ("speechSynthesis" in window) {
-                    const messages = [
-                        "¡Muy bien! ¡Excelente trabajo!",
-                        "¡Fantástico! ¡Lo hiciste genial!",
-                        "¡Increíble! ¡Eres muy inteligente!",
-                        "¡Perfecto! ¡Sigue así!",
-                        "¡Bravo! ¡Qué bien escribes!",
-                    ];
-
-                    const randomMessage =
-                        messages[Math.floor(Math.random() * messages.length)];
-                    const utterance = new SpeechSynthesisUtterance(
-                        randomMessage,
-                    );
-                    utterance.rate = 0.8;
-                    utterance.pitch = 1.4; // Tono más agudo para sonar más infantil
-                    utterance.volume = 0.9;
-
-                    // Usar la misma configuración de voz que para las oraciones
-                    const voices = speechSynthesis.getVoices();
-                    const childVoice = voices.find(
-                        (voice) =>
-                            voice.name.includes("child") ||
-                            voice.name.includes("niña") ||
-                            voice.name.includes("niño") ||
-                            (voice.gender === "female" &&
-                                voice.lang.startsWith("es")),
-                    );
-
-                    if (childVoice) {
-                        utterance.voice = childVoice;
-                    } else {
-                        const spanishVoice = voices.find((voice) =>
-                            voice.lang.startsWith("es"),
-                        );
-                        if (spanishVoice) {
-                            utterance.voice = spanishVoice;
-                        }
-                    }
-
-                    speechSynthesis.speak(utterance);
-                }
-            }
-
-            function speakCurrentLetter() {
-                if (
-                    "speechSynthesis" in window &&
-                    currentPosition < currentSentence.length
-                ) {
-                    const currentLetter = currentSentence[currentPosition];
-                    let letterToSpeak = currentLetter.toLowerCase();
-
-                    // Pronunciar "espacio" en lugar del carácter de espacio
-                    if (currentLetter === " ") {
-                        letterToSpeak = "espacio";
-                    }
-
-                    const utterance = new SpeechSynthesisUtterance(
-                        letterToSpeak,
-                    );
-                    utterance.rate = 0.6; // Más lento para las letras
-                    utterance.pitch = 1.2;
-                    utterance.volume = 0.7;
-
-                    // Usar la misma configuración de voz
-                    const voices = speechSynthesis.getVoices();
-                    const childVoice = voices.find(
-                        (voice) =>
-                            voice.name.includes("child") ||
-                            voice.name.includes("niña") ||
-                            voice.name.includes("niño") ||
-                            (voice.gender === "female" &&
-                                voice.lang.startsWith("es")),
-                    );
-
-                    if (childVoice) {
-                        utterance.voice = childVoice;
-                    } else {
-                        const spanishVoice = voices.find((voice) =>
-                            voice.lang.startsWith("es"),
-                        );
-                        if (spanishVoice) {
-                            utterance.voice = spanishVoice;
-                        }
-                    }
-
-                    speechSynthesis.speak(utterance);
-                }
-            }
-
-            function displaySentence() {
-                sentenceDisplay.innerHTML = "";
-
-                for (let i = 0; i < currentSentence.length; i++) {
-                    const span = document.createElement("span");
-                    span.textContent = currentSentence[i];
-                    span.className = "letter";
-
-                    if (i < currentPosition) {
-                        span.classList.add("completed");
-                    } else if (i === currentPosition) {
-                        span.classList.add("current");
-                    }
-
-                    sentenceDisplay.appendChild(span);
-                }
-            }
-
-            function handleInput(event) {
-                const input = event.target.value.toUpperCase();
-
-                // Solo permitir caracteres que coincidan con la oración
-                let validInput = "";
-                for (
-                    let i = 0;
-                    i < input.length && i < currentSentence.length;
-                    i++
-                ) {
-                    if (input[i] === currentSentence[i]) {
-                        validInput += input[i];
-                    } else {
+            // Lector mínimo de ZIP: recorre el directorio central y
+            // devuelve nombre → bytes (entradas almacenadas o deflate).
+            async function readZip(buffer) {
+                const view = new DataView(buffer);
+                const bytes = new Uint8Array(buffer);
+                let eocd = -1;
+                for (let i = buffer.byteLength - 22; i >= 0; i--) {
+                    if (view.getUint32(i, true) === 0x06054b50) {
+                        eocd = i;
                         break;
                     }
                 }
-
-                event.target.value = validInput;
-                userInput = validInput;
-                const previousPosition = currentPosition;
-                currentPosition = validInput.length;
-
-                displaySentence();
-                updateKeyboardHighlight();
-                updateProgress();
-
-                // Decir la nueva letra cuando cambie de posición
-                if (
-                    currentPosition > previousPosition &&
-                    currentPosition < currentSentence.length
-                ) {
-                    speakCurrentLetter();
-                }
-
-                // Verificar si se completó la oración
-                if (currentPosition === currentSentence.length) {
-                    stopTimer();
-                    showCelebration();
-                    // Automáticamente mostrar nueva frase después de un delay
-                    setTimeout(() => {
-                        newSentence();
-                    }, 4000); // 4 segundos para dar tiempo a la celebración
-                }
-            }
-
-            function preventBackspace(event) {
-                // Prevenir retroceso para mantener el progreso
-                if (event.key === "Backspace") {
-                    event.preventDefault();
-                }
-            }
-
-            function simulateKeyPress(letter) {
-                if (
-                    currentPosition < currentSentence.length &&
-                    letter === currentSentence[currentPosition]
-                ) {
-                    inputArea.value += letter;
-                    handleInput({ target: inputArea });
-                }
-            }
-
-            function updateKeyboardHighlight() {
-                // Remover highlight anterior
-                document.querySelectorAll(".key").forEach((key) => {
-                    key.classList.remove("highlight");
-                });
-
-                // Añadir highlight a la tecla actual
-                if (currentPosition < currentSentence.length) {
-                    const currentLetter = currentSentence[currentPosition];
-                    const targetKey = document.querySelector(
-                        `[data-key="${currentLetter}"]`,
+                if (eocd < 0) throw new Error("zip sin directorio central");
+                const count = view.getUint16(eocd + 10, true);
+                let offset = view.getUint32(eocd + 16, true);
+                const files = {};
+                for (let n = 0; n < count; n++) {
+                    if (view.getUint32(offset, true) !== 0x02014b50) break;
+                    const method = view.getUint16(offset + 10, true);
+                    const size = view.getUint32(offset + 20, true);
+                    const nameLen = view.getUint16(offset + 28, true);
+                    const extraLen = view.getUint16(offset + 30, true);
+                    const commentLen = view.getUint16(offset + 32, true);
+                    const local = view.getUint32(offset + 42, true);
+                    const name = new TextDecoder().decode(
+                        bytes.subarray(offset + 46, offset + 46 + nameLen),
                     );
-                    if (targetKey) {
-                        targetKey.classList.add("highlight");
+                    // la cabecera local repite nombre/extra con
+                    // longitudes propias; los datos van después
+                    const start =
+                        local +
+                        30 +
+                        view.getUint16(local + 26, true) +
+                        view.getUint16(local + 28, true);
+                    const data = bytes.subarray(start, start + size);
+                    if (!name.endsWith("/")) {
+                        files[name.split("/").pop()] =
+                            method === 8
+                                ? new Uint8Array(await inflateRaw(data))
+                                : data.slice();
                     }
+                    offset += 46 + nameLen + extraLen + commentLen;
                 }
+                return files;
             }
 
-            function updateProgress() {
-                if (currentPosition === 0) {
-                    progress.textContent = "¡Empieza a escribir!";
-                } else if (currentPosition === currentSentence.length) {
-                    progress.textContent = "🎉 ¡Completado! 🎉";
-                } else {
-                    const percentage = Math.round(
-                        (currentPosition / currentSentence.length) * 100,
+            function mimeFor(name) {
+                if (name.endsWith(".webp")) return "image/webp";
+                if (name.endsWith(".jpg") || name.endsWith(".jpeg"))
+                    return "image/jpeg";
+                return "image/png";
+            }
+
+            // Vuelve al aspecto original (sin tema).
+            function clearTheme() {
+                themeBlobUrls.forEach((url) => URL.revokeObjectURL(url));
+                themeBlobUrls = [];
+                themeArt.marker = null;
+                themeArt.goal = null;
+                document.body.classList.remove("themed-bg");
+                const root = document.documentElement.style;
+                root.removeProperty("--theme-bg");
+                root.removeProperty("--theme-text");
+                root.removeProperty("--theme-text-soft");
+                for (let i = 1; i <= 7; i++)
+                    root.removeProperty(`--logo-${i}`);
+                for (const key of PALETTE_KEYS)
+                    root.removeProperty(`--${key}`);
+                confettiColors = null;
+                updateTrackArt();
+            }
+
+            async function applyTheme(id) {
+                clearTheme();
+                if (!id) return;
+                const res = await fetch(`${THEMES_BASE}${id}.zip`);
+                if (!res.ok)
+                    throw new Error(`tema ${id}: HTTP ${res.status}`);
+                const files = await readZip(await res.arrayBuffer());
+                if (!files["theme.json"])
+                    throw new Error(`tema ${id}: falta theme.json`);
+                const config = JSON.parse(
+                    new TextDecoder().decode(files["theme.json"]),
+                );
+
+                const urlFor = (name) => {
+                    const data = name && files[name];
+                    if (!data) return null;
+                    const url = URL.createObjectURL(
+                        new Blob([data], { type: mimeFor(name) }),
                     );
-                    progress.textContent = `Progreso: ${currentPosition}/${currentSentence.length} letras (${percentage}%)`;
+                    themeBlobUrls.push(url);
+                    return url;
+                };
+
+                const images = config.images || {};
+                const bg = urlFor(images.background);
+                if (bg) {
+                    document.documentElement.style.setProperty(
+                        "--theme-bg",
+                        `url("${bg}")`,
+                    );
+                    document.body.classList.add("themed-bg");
+                }
+                (config.colors?.logo || [])
+                    .slice(0, 7)
+                    .forEach((color, i) =>
+                        document.documentElement.style.setProperty(
+                            `--logo-${i + 1}`,
+                            color,
+                        ),
+                    );
+                // texto sobre el fondo: claro en temas oscuros
+                if (config.colors?.text)
+                    document.documentElement.style.setProperty(
+                        "--theme-text",
+                        config.colors.text,
+                    );
+                if (config.colors?.textSoft)
+                    document.documentElement.style.setProperty(
+                        "--theme-text-soft",
+                        config.colors.textSoft,
+                    );
+                // paleta de la pantalla de juego (solo claves conocidas)
+                const palette = config.colors?.palette || {};
+                for (const key of PALETTE_KEYS) {
+                    if (palette[key])
+                        document.documentElement.style.setProperty(
+                            `--${key}`,
+                            palette[key],
+                        );
+                }
+                if (config.colors?.logo?.length)
+                    confettiColors = config.colors.logo;
+                themeArt.marker = urlFor(images.marker);
+                themeArt.goal = urlFor(images.goal);
+                updateTrackArt();
+            }
+
+            // Refresca meta/marcador en la barra del juego y,
+            // si el home está visible, en sus tarjetas.
+            function updateTrackArt() {
+                trackMarker.hidden = !themeArt.marker;
+                trackGoal.hidden = !themeArt.goal;
+                if (themeArt.marker) trackMarker.src = themeArt.marker;
+                else trackMarker.removeAttribute("src");
+                if (themeArt.goal) trackGoal.src = themeArt.goal;
+                else trackGoal.removeAttribute("src");
+                if (!homeView.hidden) renderHome();
+            }
+
+            function renderThemeButtons(activeId) {
+                themeButtons.innerHTML = "";
+                const options = [{ id: "", name: "Original" }, ...themes];
+                for (const t of options) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className =
+                        "theme-btn" + (t.id === activeId ? " active" : "");
+                    btn.textContent = t.name;
+                    btn.addEventListener("click", () => selectTheme(t.id));
+                    themeButtons.appendChild(btn);
+                }
+                themeRow.hidden = themes.length === 0;
+            }
+
+            async function selectTheme(id) {
+                try {
+                    localStorage.setItem(THEME_KEY, id);
+                } catch {
+                    /* modo privado: no persistimos la elección */
+                }
+                renderThemeButtons(id);
+                try {
+                    await applyTheme(id);
+                } catch (err) {
+                    // zip roto o sin red: volvemos al aspecto original
+                    console.warn("No se pudo cargar el tema:", err);
+                    clearTheme();
+                    renderThemeButtons("");
                 }
             }
 
-            function updateTimer() {
-                const elapsedTime = Math.floor((Date.now() - startTime) / 1000);
-                const minutes = Math.floor(elapsedTime / 60);
-                const seconds = elapsedTime % 60;
-                timerDisplay.textContent = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-                timeRecord.textContent = `Tiempo transcurrido: ${elapsedTime} segundos`;
-            }
-
-            function stopTimer() {
-                if (timer) {
-                    clearInterval(timer);
-                    timer = null;
+            async function initThemes() {
+                try {
+                    const res = await fetch(`${THEMES_BASE}themes.json`);
+                    if (!res.ok) return;
+                    themes = await res.json();
+                } catch {
+                    return; // sin manifiesto no hay selector
                 }
-                const finalTime = Math.floor((Date.now() - startTime) / 1000);
-                timeRecord.textContent = `¡Completado en ${finalTime} segundos! 🎉`;
+                if (!themes.length) return;
+                let saved = null;
+                try {
+                    saved = localStorage.getItem(THEME_KEY);
+                } catch {
+                    /* modo privado */
+                }
+                // sin elección previa arranca con el primer tema
+                let id = saved === null ? themes[0].id : saved;
+                if (id && !themes.some((t) => t.id === id)) id = "";
+                await selectTheme(id);
+            }
 
-                // Agregar la frase completada al historial
-                addToHistory(currentSentence, finalTime);
+            /* ── Utilidades ─────────────────────────────── */
+            // Letra base: quita tildes (Á→A) pero conserva la Ñ.
+            function base(ch) {
+                if (ch === "Ñ") return "Ñ";
+                return ch
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "");
+            }
 
-                // Remover la frase del array de disponibles
-                const sentenceIndex =
-                    availableSentences.indexOf(currentSentence);
-                if (sentenceIndex > -1) {
-                    availableSentences.splice(sentenceIndex, 1);
+            function formatTime(totalSeconds) {
+                const s = Math.max(0, Math.floor(totalSeconds));
+                return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+            }
+
+            function updateChips() {
+                totalChip.textContent = `🌟 Total: ${totalPoints()}`;
+                if (mstate) {
+                    missionChip.textContent = `⭐ Misión: ${mstate.points}`;
                 }
             }
 
-            function showCelebration() {
-                celebration.style.display = "block";
-                speakCelebration(); // Agregar felicitación hablada
-                setTimeout(() => {
-                    celebration.style.display = "none";
-                }, 3000);
-            }
+            /* ── Home de misiones ───────────────────────── */
+            function renderHome() {
+                missionGrid.innerHTML = "";
+                for (const m of MISSIONS) {
+                    const st = missionState(m.id);
+                    const total = m.sentences.length;
+                    const done = st.completed ? total : st.done;
+                    const pct = total ? (done / total) * 100 : 0;
 
-            function resetProgress() {
-                currentPosition = 0;
-                userInput = "";
-                inputArea.value = "";
-                displaySentence();
-                updateKeyboardHighlight();
-                updateProgress();
+                    let status;
+                    if (st.completed) status = "✅ Completada";
+                    else if (done > 0) status = "🕹️ En progreso";
+                    else status = `🎁 +${m.points} pts al completar`;
 
-                // Reiniciar el timer
-                startTime = Date.now();
-                if (timer) {
-                    clearInterval(timer);
+                    // meta y marcador del tema también en las tarjetas
+                    const art =
+                        (themeArt.marker
+                            ? `<img class="track-marker" src="${themeArt.marker}" style="left:${pct}%" alt="" />`
+                            : "") +
+                        (themeArt.goal
+                            ? `<img class="track-goal" src="${themeArt.goal}" alt="" />`
+                            : "");
+
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className =
+                        "mission-card" + (st.completed ? " completed" : "");
+                    card.innerHTML = `
+                        <span class="m-badge">${m.badge}</span>
+                        <span class="m-name">${m.name}</span>
+                        <span class="m-desc">${m.description}</span>
+                        <span class="m-track"><span class="m-fill" style="width:${pct}%"></span>${art}</span>
+                        <span class="m-meta">
+                            <span>📖 ${done}/${total} frases</span>
+                            <span>${status}</span>
+                        </span>
+                        <span class="m-meta">
+                            <span>⭐ ${st.points} pts</span>
+                            ${st.completed ? `<span title="Tu mejor tiempo">🏁 Mejor: ${formatTime(st.elapsed)}</span>` : ""}
+                        </span>`;
+                    card.addEventListener("click", () => openMission(m));
+                    missionGrid.appendChild(card);
                 }
-                timer = setInterval(updateTimer, 100);
             }
 
-            function addToHistory(sentence, time) {
-                completedSentences.push({ sentence, time, date: new Date() });
-                updateHistoryDisplay();
+            function showHome() {
+                stopTicker();
+                mission = null;
+                mstate = null;
+                locked = true;
+                celebration.hidden = true;
+                gameView.hidden = true;
+                missionChip.hidden = true;
+                homeView.hidden = false;
+                renderHome();
+                updateChips();
             }
 
-            function updateHistoryDisplay() {
-                if (completedSentences.length === 0) {
-                    historyList.innerHTML =
-                        '<div class="history-empty">¡Completa tu primera frase para verla aquí!</div>';
+            /* ── Abrir misión ───────────────────────────── */
+            function openMission(m) {
+                mission = m;
+                mstate = missionState(m.id);
+                homeView.hidden = true;
+                gameView.hidden = false;
+                missionChip.hidden = false;
+                missionTitle.textContent = `${m.badge} ${m.name}`;
+                updateChips();
+
+                if (mstate.completed) {
+                    // Deja la primera frase pintada de fondo y pregunta.
+                    isReplay = true;
+                    sIndex = 0;
+                    elapsedBase = 0;
+                    prepareSentence(0, { locked: true });
+                    showReplayPrompt();
                     return;
                 }
 
-                historyList.innerHTML = "";
-                completedSentences.forEach((item, index) => {
-                    const historyItem = document.createElement("div");
-                    historyItem.className = "history-item";
-                    historyItem.innerHTML = `
-                    <div class="history-sentence">${item.sentence}</div>
-                    <div class="history-time">⏱️ ${item.time} segundos</div>
-                `;
-                    historyList.appendChild(historyItem);
-                });
+                // Misión nueva o a medias: retoma donde iba.
+                isReplay = false;
+                sIndex = Math.min(mstate.done, m.sentences.length - 1);
+                elapsedBase = mstate.elapsed || 0;
+                prepareSentence(sIndex, { locked: false });
             }
 
-            function showAllCompletedMessage() {
-                sentenceDisplay.innerHTML =
-                    '<span style="color: #48bb78; font-size: 1.8rem;">🎉 ¡Has completado todas las frases! 🎉</span>';
-                timeRecord.textContent = `¡Felicitaciones! Completaste ${completedSentences.length} frases.`;
-
-                // Agregar botón para reiniciar todo
-                const resetAllBtn = document.createElement("button");
-                resetAllBtn.className = "btn";
-                resetAllBtn.textContent = "🔄 Empezar de Nuevo";
-                resetAllBtn.onclick = resetAllProgress;
-
-                // Limpiar controles existentes y agregar el nuevo botón
-                const controls = document.querySelector(".controls");
-                controls.innerHTML = "";
-                controls.appendChild(resetAllBtn);
-            }
-
-            function resetAllProgress() {
-                // Resetear todas las variables
-                completedSentences = [];
-                availableSentences = [...sentences];
-
-                // Restaurar controles originales
-                const controls = document.querySelector(".controls");
-                controls.innerHTML = `
-                <button class="btn" onclick="newSentence()">📝 Nueva Oración</button>
-                <button class="btn" onclick="resetProgress()">🔄 Reiniciar</button>
-                <button class="btn" onclick="speakSentence()">🔊 Repetir Frase</button>
-            `;
-
-                // Limpiar historial
-                updateHistoryDisplay();
-
-                // Limpiar timer
-                if (timer) {
-                    clearInterval(timer);
-                    timer = null;
+            function startReplay() {
+                isReplay = mstate.completed;
+                sIndex = 0;
+                elapsedBase = 0;
+                if (!mstate.completed) {
+                    mstate.done = 0;
+                    mstate.elapsed = 0;
+                    saveStore();
                 }
-
-                // Empezar nueva sesión
-                newSentence();
+                celebration.hidden = true;
+                prepareSentence(0, { locked: false });
             }
 
-            // Inicializar la aplicación
-            initializeApp();
+            /* ── Frase ──────────────────────────────────── */
+            // Encoge las casillas justo lo necesario para que la frase
+            // entera quepa en una sola línea.
+            function fitTiles() {
+                if (!currentSentence || gameView.hidden) return;
+                const gap =
+                    parseFloat(getComputedStyle(sentenceDisplay).gap) || 8;
+                let units = 0;
+                for (const ch of currentSentence) {
+                    // .tile.space mide 0.45 casillas
+                    units += ch === " " ? 0.45 : 1;
+                }
+                const available =
+                    sentenceDisplay.clientWidth -
+                    gap * (currentSentence.length - 1);
+                const size = Math.max(
+                    TILE_MIN,
+                    Math.min(TILE_MAX, Math.floor(available / units)),
+                );
+                sentenceDisplay.style.setProperty("--tile", `${size}px`);
+            }
+
+            function renderSentence() {
+                sentenceDisplay.innerHTML = "";
+                for (let i = 0; i < currentSentence.length; i++) {
+                    const ch = currentSentence[i];
+                    const tile = document.createElement("span");
+                    tile.className = "tile";
+                    tile.textContent = ch === " " ? "" : ch;
+                    if (ch === " ") tile.classList.add("space");
+                    if (i < pos) tile.classList.add("done");
+                    else if (i === pos) tile.classList.add("now");
+                    sentenceDisplay.appendChild(tile);
+                }
+            }
+
+            // La barra mide frases completadas dentro de la misión.
+            // El marcador del tema viaja con el borde del relleno.
+            function setProgress(done, animate = true) {
+                const pct = (done / mission.sentences.length) * 100;
+                if (!animate) {
+                    progressFill.style.transition = "none";
+                    trackMarker.style.transition = "none";
+                }
+                progressFill.style.width = `${pct}%`;
+                trackMarker.style.left = `${pct}%`;
+                if (!animate) {
+                    void progressFill.offsetWidth;
+                    progressFill.style.transition = "";
+                    trackMarker.style.transition = "";
+                }
+            }
+
+            // Cuenta la frase actual, así baja …3, 2, 1 y nunca marca 0 en juego.
+            function updateRemaining() {
+                const left = mission.sentences.length - sIndex;
+                remainingChip.textContent = `📚 ${left === 1 ? "Queda 1 frase" : `Quedan ${left} frases`}`;
+            }
+
+            function prepareSentence(index, { locked: startLocked }) {
+                sIndex = index;
+                currentSentence = mission.sentences[sIndex];
+                pos = 0;
+                locked = startLocked;
+                runStart = null;
+                phraseStart = null;
+                stopTicker();
+                renderTimer();
+                fitTiles();
+                renderSentence();
+                // al entrar de nuevo no animamos la barra hacia atrás
+                setProgress(sIndex, sIndex > 0);
+                updateKeyboardHighlight();
+                updateRemaining();
+            }
+
+            /* ── Cronómetro de misión ───────────────────── */
+            // Corre desde la primera tecla y se pausa en las celebraciones,
+            // acumulando hasta terminar la misión.
+            function currentElapsed() {
+                return (
+                    elapsedBase +
+                    (runStart ? (Date.now() - runStart) / 1000 : 0)
+                );
+            }
+
+            function renderTimer() {
+                timerEl.textContent = `⏱ ${formatTime(currentElapsed())}`;
+            }
+
+            function startTicker() {
+                if (timerInterval) return;
+                timerInterval = setInterval(renderTimer, 250);
+            }
+
+            function stopTicker() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function pauseTimer() {
+                if (runStart) {
+                    elapsedBase += (Date.now() - runStart) / 1000;
+                    runStart = null;
+                }
+                stopTicker();
+                renderTimer();
+            }
+
+            /* ── Teclado virtual ────────────────────────── */
+            function buildKeyboard() {
+                KB_ROWS.forEach((row) => {
+                    const rowEl = document.createElement("div");
+                    rowEl.className = "kb-row";
+                    for (const letter of row) {
+                        rowEl.appendChild(makeKey(letter, letter));
+                    }
+                    keyboardEl.appendChild(rowEl);
+                });
+                const spaceRow = document.createElement("div");
+                spaceRow.className = "kb-row";
+                const spaceKey = makeKey(" ", "ESPACIO");
+                spaceKey.classList.add("space");
+                spaceRow.appendChild(spaceKey);
+                keyboardEl.appendChild(spaceRow);
+            }
+
+            function makeKey(value, label) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "key";
+                btn.dataset.key = value;
+                btn.textContent = label;
+                btn.addEventListener("click", () => {
+                    btn.blur();
+                    handleKey(value);
+                });
+                return btn;
+            }
+
+            function flashKey(letter) {
+                const keyEl = keyboardEl.querySelector(
+                    `[data-key="${letter}"]`,
+                );
+                if (!keyEl) return;
+                keyEl.classList.add("pressed");
+                setTimeout(() => keyEl.classList.remove("pressed"), 120);
+            }
+
+            function updateKeyboardHighlight() {
+                keyboardEl
+                    .querySelectorAll(".key.highlight")
+                    .forEach((k) => k.classList.remove("highlight"));
+                if (pos < currentSentence.length) {
+                    const letter = base(currentSentence[pos]);
+                    const keyEl = keyboardEl.querySelector(
+                        `[data-key="${letter}"]`,
+                    );
+                    if (keyEl) keyEl.classList.add("highlight");
+                }
+            }
+
+            /* ── Entrada ────────────────────────────────── */
+            function handleKey(raw) {
+                if (locked || !currentSentence) return;
+                if (raw.length !== 1) return;
+                const typed = base(raw.toUpperCase());
+                if (!/^[A-ZÑ ]$/.test(typed)) return;
+
+                flashKey(typed);
+                const expected = base(currentSentence[pos]);
+
+                if (typed === expected) {
+                    accept();
+                } else {
+                    reject();
+                }
+            }
+
+            function accept() {
+                if (runStart === null) {
+                    runStart = Date.now();
+                    phraseStart = Date.now();
+                    startTicker();
+                }
+                pos++;
+                renderSentence();
+                updateKeyboardHighlight();
+
+                if (pos === currentSentence.length) completeSentence();
+            }
+
+            function reject() {
+                const tile = sentenceDisplay.querySelector(".tile.now");
+                if (tile) {
+                    tile.classList.remove("shake");
+                    // reinicia la animación aunque lleguen errores seguidos
+                    void tile.offsetWidth;
+                    tile.classList.add("shake");
+                }
+            }
+
+            /* ── Completar frase ────────────────────────── */
+            function starsForTime(seconds) {
+                const perLetter = seconds / currentSentence.length;
+                if (perLetter < 1.3) return 3;
+                if (perLetter < 2.6) return 2;
+                return 1;
+            }
+
+            function completeSentence() {
+                locked = true;
+                const phraseSeconds = phraseStart
+                    ? Math.max(
+                          1,
+                          Math.round((Date.now() - phraseStart) / 1000),
+                      )
+                    : 0;
+                pauseTimer();
+
+                const stars = starsForTime(phraseSeconds);
+                if (!isReplay) {
+                    mstate.done = sIndex + 1;
+                    mstate.points += stars;
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                }
+                updateChips();
+                setProgress(sIndex + 1);
+
+                launchConfetti();
+                showPhraseCelebration(stars, phraseSeconds);
+            }
+
+            // El overlay de frase espera al botón: nunca se cierra solo.
+            function goToNextSentence() {
+                celebration.hidden = true;
+                if (sIndex + 1 < mission.sentences.length) {
+                    prepareSentence(sIndex + 1, { locked: false });
+                } else {
+                    completeMission();
+                }
+            }
+
+            /* ── Completar misión ───────────────────────── */
+            function completeMission() {
+                const missionSeconds = Math.round(elapsedBase);
+                const firstTime = !mstate.completed;
+                // en repeticiones no hay puntos, pero sí mejor tiempo
+                const newRecord = !firstTime && elapsedBase < mstate.elapsed;
+
+                if (firstTime) {
+                    mstate.completed = true;
+                    // bonus de la misión definido en el JSON
+                    mstate.points += mission.points;
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                } else if (newRecord) {
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                }
+                updateChips();
+
+                celebStars.textContent = `🏆 ${mission.badge}`;
+                celebText.textContent = "¡Misión completada!";
+                celebSub.textContent = firstTime
+                    ? `Ganaste ${mstate.points} puntos (+${mission.points} de regalo 🎁) en ${formatTime(missionSeconds)}.`
+                    : newRecord
+                      ? `¡Nuevo récord! ⚡ La terminaste en ${formatTime(missionSeconds)}.`
+                      : `La repetiste en ${formatTime(missionSeconds)}. Tu mejor tiempo sigue siendo ${formatTime(mstate.elapsed)}.`;
+                btnNext.hidden = true;
+                btnReplay.hidden = false;
+                btnGoHome.hidden = false;
+                celebActions.hidden = false;
+                celebration.hidden = false;
+                launchConfetti();
+            }
+
+            function showPhraseCelebration(stars, seconds) {
+                const last = sIndex + 1 >= mission.sentences.length;
+                celebStars.textContent = "⭐".repeat(stars);
+                celebText.textContent = "¡Muy bien!";
+                celebSub.textContent = `Frase completada en ${seconds} ${seconds === 1 ? "segundo" : "segundos"}`;
+                btnNext.textContent = last
+                    ? "🏁 Terminar misión"
+                    : "👉 Siguiente frase";
+                btnNext.hidden = false;
+                btnReplay.hidden = true;
+                btnGoHome.hidden = false;
+                celebActions.hidden = false;
+                celebration.hidden = false;
+                btnNext.focus();
+            }
+
+            function showReplayPrompt() {
+                celebStars.textContent = "🏅";
+                celebText.textContent = "¡Ya completaste esta misión!";
+                celebSub.textContent = `Ganaste ${mstate.points} puntos y tu mejor tiempo es ${formatTime(mstate.elapsed)}. ¿La juegas otra vez para batirlo? (los puntos no cambian)`;
+                btnNext.hidden = true;
+                btnReplay.hidden = false;
+                btnGoHome.hidden = false;
+                celebActions.hidden = false;
+                celebration.hidden = false;
+            }
+
+            function launchConfetti() {
+                if (
+                    window.matchMedia("(prefers-reduced-motion: reduce)")
+                        .matches
+                )
+                    return;
+                const colors = confettiColors || [
+                    "#ff6b6b",
+                    "#ffc53d",
+                    "#3fbf66",
+                    "#3fa7f5",
+                    "#8f6bf2",
+                ];
+                for (let i = 0; i < 60; i++) {
+                    const piece = document.createElement("div");
+                    piece.className = "confetti-piece";
+                    piece.style.left = `${Math.random() * 100}vw`;
+                    piece.style.background =
+                        colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.animationDuration = `${2 + Math.random() * 2}s`;
+                    piece.style.animationDelay = `${Math.random() * 0.6}s`;
+                    piece.addEventListener("animationend", () =>
+                        piece.remove(),
+                    );
+                    document.body.appendChild(piece);
+                }
+            }
+
+            /* ── Controles ──────────────────────────────── */
+            btnNext.addEventListener("click", goToNextSentence);
+            btnReplay.addEventListener("click", startReplay);
+            btnGoHome.addEventListener("click", showHome);
+
+            btnBack.addEventListener("click", () => {
+                // guarda el tiempo acumulado antes de salir a medias
+                pauseTimer();
+                if (mission && !isReplay) {
+                    mstate.elapsed = elapsedBase;
+                    saveStore();
+                }
+                showHome();
+            });
+
+            window.addEventListener("resize", fitTiles);
+
+            document.addEventListener("keydown", (e) => {
+                if (e.metaKey || e.ctrlKey || e.altKey) return;
+                if (gameView.hidden || !celebration.hidden) return;
+                if (e.key === " ") e.preventDefault();
+                if (e.key.length === 1) handleKey(e.key);
+            });
+
+            /* ── Inicio ─────────────────────────────────── */
+            buildKeyboard();
+            showHome();
+            initThemes();
         </script>
-        <footer style="position: fixed; bottom: 10px; right: 20px; background: linear-gradient(45deg, #4299e1, #3182ce); color: white; padding: 8px 12px; border-radius: 10px; font-size: 12px; box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4); font-family: 'Comic Relief', system-ui; font-weight: 700;">
-            Desarrollado con asistencia de IA 🤖
-        </footer>
     </body>
 </html>

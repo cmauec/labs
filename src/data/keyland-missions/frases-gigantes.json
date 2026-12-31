@@ -1,0 +1,9 @@
+{
+    "id": "frases-gigantes",
+    "order": 4,
+    "name": "Frases gigantes",
+    "description": "Las frases más largas, ¡para campeones!",
+    "badge": "🚀",
+    "points": 20,
+    "sentences": ["LA CASA ES AZUL", "COMO FRUTAS RICAS", "LA LUNA SALE DE NOCHE", "LAS ESTRELLAS SON AMARILLAS"]
+}
