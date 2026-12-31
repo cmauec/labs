@@ -1,0 +1,69 @@
+---
+// The title is the text field: click it and type.
+---
+
+<div class="pixel">
+    <input
+        class="live"
+        type="text"
+        value="ROBOT"
+        maxlength="12"
+        size="1"
+        spellcheck="false"
+        autocomplete="off"
+        aria-label="Texto del título"
+    />
+    <p>Haz clic en el título y cámbialo</p>
+</div>
+
+<style>
+    .pixel {
+        height: 100%;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        gap: 16px;
+        padding: 24px var(--gutter);
+    }
+
+    input {
+        width: 100%;
+        padding: 0.2em 0;
+        border: 0;
+        border-radius: 0;
+        background: linear-gradient(90deg, #5b9bff 15%, #ff5fae 85%);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+        caret-color: #ff5fae;
+        filter: drop-shadow(0.09em 0.09em 0 #6d28d9);
+        /* Press Start 2P glyphs are exactly 1em wide. */
+        font:
+            400 min(4rem, calc((100cqi - 64px) / var(--length, 5))) / 1.3
+                "Press Start 2P",
+            monospace;
+        text-align: center;
+        text-transform: uppercase;
+    }
+
+    input:focus-visible {
+        outline: none;
+        box-shadow: 0 0.07em 0 #ff5fae;
+    }
+
+    input::selection {
+        background: #ff5fae;
+        color: #1a0b3d;
+    }
+</style>
+
+<script>
+    const input = document.querySelector<HTMLInputElement>(".pixel input")!;
+    const fit = () =>
+        input.style.setProperty(
+            "--length",
+            String(Math.max(input.value.length, 4)),
+        );
+    input.addEventListener("input", fit);
+    fit();
+</script>

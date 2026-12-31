@@ -1,0 +1,112 @@
+---
+// Support the comments the captain should weigh before deciding.
+const comments = [
+    { author: "Beto", text: "¿Planeamos alguna capacitación?", likes: 5 },
+    {
+        author: "Carla",
+        text: "El rendimiento actual es un problema.",
+        likes: 12,
+    },
+];
+---
+
+<div class="forum">
+    <p class="proposal">
+        Ana propone adoptar un nuevo framework para el frontend
+    </p>
+    {comments.map(({ author, text, likes }) => (
+        <div class="comment">
+            <p>
+                <strong>{author}</strong>
+                {text}
+            </p>
+            <button
+                type="button"
+                class="live"
+                aria-pressed="false"
+                aria-label={`Apoyar el comentario de ${author}`}
+            >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M2 10h4v11H2zM8 21V10l5-8c1.7 0 2.6 1.3 2.2 3L14 9h6c1.4 0 2.3 1.2 2 2.5l-2 7.6c-.3 1.1-1.2 1.9-2.4 1.9z" />
+                </svg>
+                <span data-likes={likes}>{likes}</span>
+            </button>
+        </div>
+    ))}
+</div>
+
+<style>
+    .forum {
+        height: 100%;
+        display: grid;
+        align-content: center;
+        gap: 10px;
+        padding: 24px var(--gutter);
+    }
+
+    .proposal {
+        margin-bottom: 6px;
+        max-width: 32ch;
+        text-wrap: balance;
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .comment {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 12px 12px 16px;
+        border-radius: 4px 16px 16px;
+        background: #fff;
+        line-height: 1.35;
+    }
+
+    strong {
+        display: block;
+    }
+
+    button {
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 40px;
+        padding: 0 13px;
+        border: 0;
+        border-radius: 999px;
+        background: #e0e4ff;
+        color: #3730a3;
+        font: inherit;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+        background: #4f46e5;
+        color: #fff;
+    }
+
+    svg {
+        width: 17px;
+        fill: currentColor;
+    }
+</style>
+
+<script>
+    for (const button of document.querySelectorAll<HTMLElement>(
+        ".forum button",
+    )) {
+        const likes = button.querySelector<HTMLElement>("[data-likes]")!;
+        button.addEventListener("click", () => {
+            const liked = button.getAttribute("aria-pressed") !== "true";
+            button.setAttribute("aria-pressed", String(liked));
+            likes.textContent = String(
+                Number(likes.dataset.likes) + Number(liked),
+            );
+        });
+    }
+</script>

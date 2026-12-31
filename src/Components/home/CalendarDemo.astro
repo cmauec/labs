@@ -1,0 +1,163 @@
+---
+// Starts on the current month, worked out on the client so it never goes stale.
+---
+
+<div class="calendar">
+    <div class="heading">
+        <button
+            type="button"
+            class="live"
+            data-step="-1"
+            aria-label="Mes anterior"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 5-7 7 7 7" />
+            </svg>
+        </button>
+        <div class="month" aria-live="polite"></div>
+        <button
+            type="button"
+            class="live"
+            data-step="1"
+            aria-label="Mes siguiente"
+        >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9 5 7 7-7 7" />
+            </svg>
+        </button>
+    </div>
+    <div class="days" aria-hidden="true"></div>
+</div>
+
+<style>
+    .calendar {
+        height: 100%;
+        display: grid;
+        align-content: center;
+        gap: 12px;
+        padding: 24px var(--gutter);
+        background: url("/survivors/bg.webp") center / cover;
+        color: #fff;
+        text-align: center;
+    }
+
+    .heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: min(100%, 340px);
+        margin-inline: auto;
+    }
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 999px;
+        background: #ffffffd9;
+        color: #0a0f3c;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #fff;
+    }
+
+    svg {
+        width: 20px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .month {
+        font:
+            400 min(2.25rem, 9.5cqi) / 1.1 Anton,
+            Impact,
+            sans-serif;
+        text-transform: uppercase;
+        text-shadow: 0 2px 12px #050a2e;
+    }
+
+    .days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        justify-items: center;
+        align-content: start;
+        gap: 2px;
+        /* Room for six weeks, so the panel keeps its size between months. */
+        min-height: calc(7 * 1.75em + 6 * 2px + 20px);
+        width: min(100%, 340px);
+        margin-inline: auto;
+        padding: 10px;
+        border-radius: 8px;
+        background: #ffffffd9;
+        color: #0a0f3c;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .days :global(span) {
+        display: grid;
+        place-items: center;
+        width: 1.9em;
+        height: 1.75em;
+    }
+
+    .days :global(.weekday) {
+        font-family: Anton, Impact, sans-serif;
+        font-weight: 400;
+    }
+
+    .days :global(.today) {
+        border-radius: 999px;
+        background: #c41e3a;
+        color: #fff;
+    }
+</style>
+
+<script>
+    const root = document.querySelector<HTMLElement>(".calendar")!;
+    const now = new Date();
+    const monthName = new Intl.DateTimeFormat("es", { month: "long" });
+    let shown = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    const cell = (text: string | number, className = "") => {
+        const span = document.createElement("span");
+        span.textContent = String(text);
+        span.className = className;
+        return span;
+    };
+
+    function render() {
+        const year = shown.getFullYear();
+        const month = shown.getMonth();
+        const offset = (shown.getDay() + 6) % 7; // weeks start on Monday
+        const total = new Date(year, month + 1, 0).getDate();
+        const isToday = (day: number) =>
+            new Date(year, month, day).toDateString() === now.toDateString();
+
+        root.querySelector(".month")!.textContent =
+            `${monthName.format(shown)} ${year}`;
+        root.querySelector(".days")!.replaceChildren(
+            ...[..."LMMJVSD"].map((day) => cell(day, "weekday")),
+            ...Array.from({ length: offset }, () => cell("")),
+            ...Array.from({ length: total }, (_, i) =>
+                cell(i + 1, isToday(i + 1) ? "today" : ""),
+            ),
+        );
+    }
+
+    for (const button of root.querySelectorAll<HTMLElement>("[data-step]")) {
+        button.addEventListener("click", () => {
+            const step = Number(button.dataset.step);
+            shown = new Date(shown.getFullYear(), shown.getMonth() + step, 1);
+            render();
+        });
+    }
+    render();
+</script>

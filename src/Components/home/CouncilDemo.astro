@@ -1,0 +1,123 @@
+---
+// Pick an expert to read what they think of the idea (canned answers).
+const experts = [
+    {
+        name: "Vanguard",
+        role: "Finanzas",
+        opinion: "Hay mercado, pero los costos iniciales podrían ser elevados.",
+    },
+    {
+        name: "Nexus",
+        role: "Marketing",
+        opinion: "La clave será identificar el nicho de audiencia correcto.",
+    },
+    {
+        name: "Helios",
+        role: "Técnica",
+        opinion: "Es factible. El mayor desafío será el algoritmo central.",
+    },
+    {
+        name: "Erebus",
+        role: "Abogado del diablo",
+        opinion: "Seamos realistas: esta idea es un campo minado.",
+    },
+    {
+        name: "Oracle",
+        role: "Producto",
+        opinion: "Resuelve un problema real. Empieza por una sola función.",
+    },
+    {
+        name: "Echo",
+        role: "Ética",
+        opinion: "¿Cómo se utilizarán los datos recopilados?",
+    },
+];
+const initial = experts[3];
+---
+
+<div class="council">
+    <p class="idea">Una app que traduce el llanto de los bebés</p>
+    <div class="live experts">
+        {experts.map((expert) => (
+            <button
+                type="button"
+                aria-pressed={String(expert === initial)}
+                data-role={expert.role}
+                data-opinion={expert.opinion}
+            >
+                {expert.name}
+            </button>
+        ))}
+    </div>
+    <p class="answer" aria-live="polite">
+        <strong>{initial.role}</strong>
+        <span>{initial.opinion}</span>
+    </p>
+</div>
+
+<style>
+    .council {
+        height: 100%;
+        display: grid;
+        align-content: center;
+        gap: 16px;
+        padding: 24px var(--gutter);
+    }
+
+    .idea {
+        max-width: 32ch;
+        text-wrap: balance;
+        font-size: 1.25rem;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .experts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    button {
+        min-height: 38px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 999px;
+        background: #3730a3;
+        color: #fff;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+        background: #fff;
+        color: #3730a3;
+    }
+
+    .answer {
+        min-height: 4.35em;
+        line-height: 1.45;
+    }
+
+    .answer strong {
+        display: block;
+    }
+</style>
+
+<script>
+    const root = document.querySelector<HTMLElement>(".council")!;
+    const buttons = [...root.querySelectorAll<HTMLElement>("button")];
+    const role = root.querySelector(".answer strong")!;
+    const opinion = root.querySelector(".answer span")!;
+
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            for (const other of buttons) {
+                other.setAttribute("aria-pressed", String(other === button));
+            }
+            role.textContent = button.dataset.role!;
+            opinion.textContent = button.dataset.opinion!;
+        });
+    }
+</script>

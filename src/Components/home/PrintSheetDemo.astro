@@ -1,0 +1,163 @@
+---
+// Drag the photos around the sheet; arrow keys move the focused one.
+---
+
+<div class="mat">
+    <div class="sheet">
+        <button
+            type="button"
+            class="live photo landscape"
+            aria-label="Foto de un paisaje. Muévela con las flechas"
+        >
+            <svg viewBox="0 0 78 62" aria-hidden="true">
+                <path fill="#fff" d="M0 0h78v62H0z" />
+                <path fill="#8fd0e6" d="M5 5h68v46H5z" />
+                <path fill="#1b5a70" d="m5 51 23-27 14 15 9-9 22 21z" />
+                <circle cx="57" cy="17" r="6" fill="#fff" />
+            </svg>
+        </button>
+        <button
+            type="button"
+            class="live photo portrait"
+            aria-label="Foto de un retrato. Muévela con las flechas"
+        >
+            <svg viewBox="0 0 62 58" aria-hidden="true">
+                <path fill="#0f2730" d="M0 0h62v58H0z" />
+                <path fill="#f7c3dc" d="M5 5h52v42H5z" />
+                <path fill="#d6006c" d="M5 47c4-22 16-30 26-30s22 8 26 30z" />
+                <circle cx="31" cy="18" r="9" fill="#fff" />
+            </svg>
+        </button>
+    </div>
+</div>
+
+<style>
+    .mat {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        background-image:
+            linear-gradient(#ffffff38 1px, #0000 1px),
+            linear-gradient(90deg, #ffffff38 1px, #0000 1px),
+            linear-gradient(#ffffff17 1px, #0000 1px),
+            linear-gradient(90deg, #ffffff17 1px, #0000 1px);
+        background-size:
+            80px 80px,
+            80px 80px,
+            16px 16px,
+            16px 16px;
+    }
+
+    .sheet {
+        position: relative;
+        height: calc(100cqb - 48px);
+        aspect-ratio: 210 / 297;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: 0 14px 34px #0006;
+    }
+
+    .sheet .photo {
+        position: absolute;
+        width: 66%;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: grab;
+        touch-action: none;
+        translate: calc(var(--x, 0) * 1px) calc(var(--y, 0) * 1px);
+    }
+
+    .sheet .photo:active {
+        cursor: grabbing;
+    }
+
+    .photo:hover,
+    .photo:focus-visible {
+        outline: 2px solid #d6006c;
+        outline-offset: 0;
+    }
+
+    .photo svg {
+        display: block;
+        width: 100%;
+    }
+
+    .landscape {
+        left: 7%;
+        top: 9%;
+        rotate: -6deg;
+    }
+
+    .portrait {
+        left: 29%;
+        top: 49%;
+        rotate: 5deg;
+    }
+</style>
+
+<script>
+    const sheet = document.querySelector<HTMLElement>(".sheet")!;
+
+    let top = 0;
+
+    for (const photo of sheet.querySelectorAll<HTMLElement>(".photo")) {
+        let x = 0;
+        let y = 0;
+        let grab: { id: number; x: number; y: number } | null = null;
+
+        // Keep the center of the photo on the sheet so it never gets lost.
+        const moveTo = (nextX: number, nextY: number) => {
+            const centerX = photo.offsetLeft + photo.offsetWidth / 2;
+            const centerY = photo.offsetTop + photo.offsetHeight / 2;
+            x = Math.min(
+                Math.max(nextX, -centerX),
+                sheet.clientWidth - centerX,
+            );
+            y = Math.min(
+                Math.max(nextY, -centerY),
+                sheet.clientHeight - centerY,
+            );
+            photo.style.setProperty("--x", String(x));
+            photo.style.setProperty("--y", String(y));
+        };
+
+        photo.addEventListener("pointerdown", (event) => {
+            if (event.button) return;
+            grab = {
+                id: event.pointerId,
+                x: event.clientX - x,
+                y: event.clientY - y,
+            };
+            photo.setPointerCapture(event.pointerId);
+            // Raise with z-index: moving the node would drop the capture.
+            photo.style.zIndex = String(++top + 1);
+        });
+        const follow = (event: PointerEvent) => {
+            if (grab?.id === event.pointerId)
+                moveTo(event.clientX - grab.x, event.clientY - grab.y);
+        };
+        photo.addEventListener("pointermove", follow);
+        photo.addEventListener("pointerup", (event) => {
+            follow(event); // a quick release can skip the last move
+            grab = null;
+        });
+        photo.addEventListener("pointercancel", () => (grab = null));
+        // Otherwise the browser drags the tile's link, which lies underneath.
+        addEventListener("dragstart", (event) => {
+            if (grab) event.preventDefault();
+        });
+
+        photo.addEventListener("keydown", (event) => {
+            const step = {
+                ArrowLeft: [-8, 0],
+                ArrowRight: [8, 0],
+                ArrowUp: [0, -8],
+                ArrowDown: [0, 8],
+            }[event.key];
+            if (!step) return;
+            event.preventDefault();
+            moveTo(x + step[0], y + step[1]);
+        });
+    }
+</script>

@@ -1,0 +1,184 @@
+---
+// Type the sentence with a real keyboard, or tap its letters in order.
+import mission from "../../data/keyland-missions/primeras-frases.json";
+---
+
+<div class="keyland" data-sentences={JSON.stringify(mission.sentences)}>
+    <div class="live sentence" role="img"></div>
+    <p>
+        <span class="with-keyboard">Escribe la frase con tu teclado</span>
+        <span class="with-touch">Toca las letras en orden</span>
+    </p>
+</div>
+
+<style>
+    .keyland {
+        height: 100%;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 22px;
+        padding: 24px;
+    }
+
+    .sentence {
+        display: flex;
+        /* Spaces take 0.45 of a tile, as in the game. */
+        --size: min(72px, calc((100cqi - 56px) / var(--units, 12) - 6px));
+        gap: 6px calc(var(--size) * 0.45 + 12px);
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+    }
+
+    .sentence :global(.word) {
+        display: flex;
+        gap: 6px;
+    }
+
+    .sentence :global(.letter) {
+        display: grid;
+        place-items: center;
+        width: var(--size);
+        height: calc(var(--size) * 1.12);
+        border-radius: calc(var(--size) * 0.22);
+        background: #fff;
+        box-shadow: 0 calc(var(--size) * 0.09) 0 #a5cdf0;
+        color: #2e2a4f;
+        font:
+            700 calc(var(--size) * 0.56) / 1 Quicksand,
+            sans-serif;
+    }
+
+    .sentence :global(.next) {
+        outline: 3px solid #8f6bf2;
+    }
+
+    .sentence :global(.done) {
+        background: var(--color);
+        box-shadow: none;
+        color: #fff;
+        transform: translateY(calc(var(--size) * 0.09));
+    }
+
+    .sentence :global(.wrong) {
+        background: #ffd9d9;
+    }
+
+    /* Narrow screens: one word per line, sized by the longest word. */
+    @container (max-width: 560px) {
+        .sentence {
+            --size: min(46px, calc((100cqi - 56px) / var(--longest, 7) - 6px));
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+    }
+
+    p {
+        font-weight: 500;
+    }
+
+    .with-touch {
+        display: none;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        .with-keyboard {
+            display: none;
+        }
+        .with-touch {
+            display: inline;
+        }
+    }
+</style>
+
+<script>
+    const root = document.querySelector<HTMLElement>(".keyland")!;
+    const board = root.querySelector<HTMLElement>(".sentence")!;
+    const sentences: string[] = JSON.parse(root.dataset.sentences!);
+    const COLORS = ["#e54848", "#b07800", "#2b8f4a", "#1f7fc9", "#7a55e0"];
+    const plain = (text: string) =>
+        text.normalize("NFD").replace(/\p{M}/gu, "").toUpperCase();
+
+    let turn = 0;
+    let pending: HTMLElement[] = [];
+    let locked = false;
+
+    function showSentence() {
+        const sentence = sentences[turn % sentences.length];
+        const words = sentence.split(" ");
+        pending = [];
+        const groups = words.map((word) => {
+            const group = document.createElement("span");
+            group.className = "word";
+            for (const letter of word) {
+                const tile = document.createElement("span");
+                tile.className = "letter";
+                tile.textContent = letter;
+                tile.style.setProperty(
+                    "--color",
+                    COLORS[pending.length % COLORS.length],
+                );
+                pending.push(tile);
+                group.append(tile);
+            }
+            return group;
+        });
+        board.style.setProperty(
+            "--units",
+            String(pending.length + (words.length - 1) * 0.55),
+        );
+        board.style.setProperty(
+            "--longest",
+            String(Math.max(...words.map((w) => w.length))),
+        );
+        board.setAttribute("aria-label", sentence);
+        board.replaceChildren(...groups);
+        pending[0].classList.add("next");
+        locked = false;
+    }
+
+    function complete() {
+        const tile = pending.shift()!;
+        tile.classList.remove("next", "wrong");
+        tile.classList.add("done");
+        if (pending.length) {
+            pending[0].classList.add("next");
+            return;
+        }
+        locked = true;
+        turn++;
+        setTimeout(showSentence, 1100);
+    }
+
+    function miss(tile: HTMLElement) {
+        tile.classList.add("wrong");
+        setTimeout(() => tile.classList.remove("wrong"), 220);
+    }
+
+    addEventListener("keydown", (event) => {
+        const target = event.target as HTMLElement;
+        if (
+            locked ||
+            event.repeat ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.altKey
+        )
+            return;
+        if (target.matches?.("input, textarea") || !/^\p{L}$/u.test(event.key))
+            return;
+        if (plain(event.key) === plain(pending[0].textContent!)) complete();
+        else miss(pending[0]);
+    });
+
+    board.addEventListener("click", (event) => {
+        const tile = event.target as HTMLElement;
+        if (locked || !pending.includes(tile)) return;
+        if (tile === pending[0]) complete();
+        else miss(tile);
+    });
+
+    showSentence();
+</script>

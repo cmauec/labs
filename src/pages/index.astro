@@ -1,309 +1,250 @@
 ---
-
+import Tile from "../Components/home/Tile.astro";
+import KeylandDemo from "../Components/home/KeylandDemo.astro";
+import SurvivorsDemo from "../Components/home/SurvivorsDemo.astro";
+import PrintSheetDemo from "../Components/home/PrintSheetDemo.astro";
+import CalendarDemo from "../Components/home/CalendarDemo.astro";
+import PixelTitleDemo from "../Components/home/PixelTitleDemo.astro";
+import ForumDemo from "../Components/home/ForumDemo.astro";
+import CouncilDemo from "../Components/home/CouncilDemo.astro";
 ---
 
+<!doctype html>
 <html lang="es">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Labs - Proyectos de Desarrollo</title>
-		<style>
-			* {
-				margin: 0;
-				padding: 0;
-				box-sizing: border-box;
-			}
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="generator" content={Astro.generator} />
+        <title>Labs: experimentos web para probar</title>
+        <meta
+            name="description"
+            content="Colección de experimentos web: juegos, simulaciones y herramientas que se pueden probar en el navegador."
+        />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Anton&family=Funnel+Display:wght@400;500;600;700;800&family=Press+Start+2P&family=Quicksand:wght@700&display=swap"
+        />
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>Labs</h1>
+                <p>
+                    Experimentos web pequeños. Prueba cada uno aquí mismo o
+                    ábrelo completo.
+                </p>
+            </header>
 
-			body {
-				font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
-					Roboto, "Helvetica Neue", Arial, sans-serif;
-				background: #0f0f0f;
-				color: #fff;
-				line-height: 1.6;
-			}
+            <Tile
+                area="keyland"
+                href="/keyland"
+                title="Keyland"
+                description="Juego para que los niños aprendan a escribir con el teclado, con misiones, puntos y temas."
+            >
+                <KeylandDemo />
+            </Tile>
 
-			.container {
-				max-width: 1200px;
-				margin: 0 auto;
-				padding: 0 20px;
-			}
+            <Tile
+                area="sheet"
+                href="/print-sheet"
+                title="Hoja para imprimir"
+                description="Coloca imágenes a tamaño real en una hoja y guárdala como PDF."
+            >
+                <PrintSheetDemo />
+            </Tile>
 
-			header {
-				padding: 20px 0;
-				border-bottom: 1px solid #2a2a2a;
-			}
+            <Tile
+                area="survivors"
+                href="/survivors"
+                title="Sesgo del superviviente"
+                description="Simulación de lo que no vemos cuando solo miramos a quienes lo lograron."
+            >
+                <SurvivorsDemo />
+            </Tile>
 
-			.logo {
-				font-size: 24px;
-				font-weight: 600;
-				color: #fff;
-			}
+            <Tile
+                area="calendar"
+                href="/calendar"
+                title="Generador de calendario"
+                description="Elige mes, año y fondo, e imprímelo."
+            >
+                <CalendarDemo />
+            </Tile>
 
-			main {
-				padding: 80px 0;
-			}
+            <Tile
+                area="pixel"
+                href="/pixel-art-title-generator"
+                title="Títulos pixel art"
+                description="Crea un título retro con degradado y sombra, y descárgalo en PNG."
+            >
+                <PixelTitleDemo />
+            </Tile>
 
-			.hero {
-				margin-bottom: 100px;
-			}
+            <Tile
+                area="forum"
+                href="/informed-captain-mock"
+                title="Capitán informado"
+                description="Prototipo de foro: el equipo comenta y una persona decide."
+            >
+                <ForumDemo />
+            </Tile>
 
-			.hero h1 {
-				font-size: 48px;
-				font-weight: 600;
-				margin-bottom: 20px;
-				max-width: 600px;
-			}
-
-			.hero p {
-				font-size: 18px;
-				color: #9ca3af;
-				max-width: 500px;
-				margin-bottom: 30px;
-			}
-
-			.cta {
-				display: inline-flex;
-				align-items: center;
-				color: #fff;
-				text-decoration: none;
-				font-weight: 500;
-				transition: all 0.2s;
-			}
-
-			.cta:hover {
-				opacity: 0.8;
-			}
-
-			.cta::after {
-				content: "→";
-				margin-left: 8px;
-				transition: transform 0.2s;
-			}
-
-			.cta:hover::after {
-				transform: translateX(4px);
-			}
-
-			.projects-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-				gap: 30px;
-				margin-top: 60px;
-			}
-
-			.project-card {
-				background: #1a1a1a;
-				border: 1px solid #2a2a2a;
-				border-radius: 12px;
-				padding: 30px;
-				transition: all 0.3s ease;
-				position: relative;
-				overflow: hidden;
-			}
-
-			.project-card:hover {
-				border-color: #4a4a4a;
-				transform: translateY(-2px);
-			}
-
-			.project-card::before {
-				content: "";
-				position: absolute;
-				top: 0;
-				left: 0;
-				right: 0;
-				height: 3px;
-				background: linear-gradient(90deg, #6366f1, #8b5cf6);
-				opacity: 0;
-				transition: opacity 0.3s;
-			}
-
-			.project-card:hover::before {
-				opacity: 1;
-			}
-
-			.project-icon {
-				width: 48px;
-				height: 48px;
-				background: #2a2a2a;
-				border-radius: 8px;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				margin-bottom: 20px;
-				font-size: 20px;
-			}
-
-			.project-title {
-				font-size: 20px;
-				font-weight: 600;
-				margin-bottom: 10px;
-			}
-
-			.project-description {
-				color: #9ca3af;
-				margin-bottom: 20px;
-				font-size: 14px;
-			}
-
-			.project-link {
-				color: #fff;
-				text-decoration: none;
-				font-weight: 500;
-				display: inline-flex;
-				align-items: center;
-				font-size: 14px;
-			}
-
-			.project-link::after {
-				content: "↗";
-				margin-left: 6px;
-				opacity: 0.7;
-			}
-
-			@media (max-width: 768px) {
-				.hero h1 {
-					font-size: 36px;
-				}
-
-				.projects-grid {
-					grid-template-columns: 1fr;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<header>
-			<div class="container">
-				<div class="logo">Labs</div>
-			</div>
-		</header>
-
-		<main>
-			<div class="container">
-				{
-					/*
-				<section class="hero">
-					<h1>Laboratorio de desarrollo moderno</h1>
-					<p>
-						Colección de proyectos experimentales y prototipos creados con las últimas tecnologías web. 
-						Cada proyecto explora diferentes conceptos y patrones de desarrollo.
-					</p>
-					<a href="#projects" class="cta">Explorar proyectos</a>
-				</section>
-				*/
-				}
-
-				<section id="projects">
-					<div class="projects-grid">
-						<div class="project-card">
-							<div class="project-icon">📊</div>
-							<h3 class="project-title">
-								Sesgo del Superviviente
-							</h3>
-							<p class="project-description">
-								Simulación interactiva que demuestra el sesgo
-								del superviviente con visualizaciones en tiempo
-								real y controles dinámicos.
-							</p>
-							<a href="/survivors" class="project-link"
-								>Ver simulación</a
-							>
-						</div>
-
-						<div class="project-card">
-							<div class="project-icon">📅</div>
-							<h3 class="project-title">
-								Generador de Calendario
-							</h3>
-							<p class="project-description">
-								Herramienta para crear calendarios
-								personalizados con diferentes estilos y opciones
-								de configuración avanzadas.
-							</p>
-							<a href="/calendar" class="project-link"
-								>Generar calendario</a
-							>
-						</div>
-
-						<div class="project-card">
-							<div class="project-icon">🤖</div>
-							<h3 class="project-title">
-								Capitán Informado con IA
-							</h3>
-							<p class="project-description">
-								Mockup de una plataforma de toma de decisiones
-								asistida por inteligencia artificial para
-								análisis de propuestas.
-							</p>
-							<a
-								href="/informed-captain-ai-mock"
-								class="project-link">Ver demo IA</a
-							>
-						</div>
-
-						<div class="project-card">
-							<div class="project-icon">💭</div>
-							<h3 class="project-title">Capitán Informado</h3>
-							<p class="project-description">
-								Prototipo de plataforma colaborativa para la
-								toma de decisiones grupales con sistema de
-								votación y debate.
-							</p>
-							<a
-								href="/informed-captain-mock"
-								class="project-link">Ver foro</a
-							>
-						</div>
-
-						<div class="project-card">
-							<div class="project-icon">🎨</div>
-							<h3 class="project-title">
-								Generador de Títulos Pixel Art
-							</h3>
-							<p class="project-description">
-								Herramienta para crear títulos con estilo retro
-								y pixel art. Incluye gradientes, sombras y
-								múltiples estilos de fuente.
-							</p>
-							<a
-								href="/pixel-art-title-generator"
-								class="project-link">Crear título</a
-							>
-						</div>
-
-						<div class="project-card">
-							<div class="project-icon">⌨️</div>
-							<h3 class="project-title">
-								Keyland - Práctica de Escritura
-							</h3>
-							<p class="project-description">
-								Aplicación interactiva para niños para aprender
-								a escribir con teclado. Incluye síntesis de voz
-								y seguimiento de progreso.
-							</p>
-							<a href="/keyland" class="project-link"
-								>Practicar escritura</a
-							>
-						</div>
-
-						<div class="project-card">
-							<div class="project-icon">🖨️</div>
-							<h3 class="project-title">Hoja para imprimir</h3>
-							<p class="project-description">
-								Editor para colocar imágenes a tamaño real en
-								una hoja: se mueven, recortan y giran, y se
-								guardan en un PDF del tamaño exacto.
-							</p>
-							<a href="/print-sheet" class="project-link"
-								>Preparar hoja</a
-							>
-						</div>
-					</div>
-				</section>
-			</div>
-		</main>
-	</body>
+            <Tile
+                area="council"
+                href="/informed-captain-ai-mock"
+                title="Capitán informado con IA"
+                description="Prototipo: seis expertos ficticios opinan sobre tu idea."
+            >
+                <CouncilDemo />
+            </Tile>
+        </main>
+    </body>
 </html>
+
+<style is:global>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --gutter: 28px;
+    }
+
+    @media (max-width: 640px) {
+        :root {
+            --gutter: 20px;
+        }
+    }
+
+    body {
+        background: #fff;
+        color: #14142b;
+        font:
+            400 1rem/1.5 "Funnel Display",
+            "Helvetica Neue",
+            Arial,
+            sans-serif;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 3px;
+    }
+
+    /* Each tile wears the colors of the experiment it opens. */
+    [data-tile="keyland"] {
+        --tile-bg: #bae3ff;
+        --tile-ink: #2e2a4f;
+    }
+    [data-tile="sheet"] {
+        --tile-bg: #1b5a70;
+        --tile-ink: #fff;
+    }
+    [data-tile="survivors"] {
+        --tile-bg: #fff;
+        --tile-ink: #14142b;
+    }
+    [data-tile="calendar"] {
+        --tile-bg: #0a0f3c;
+        --tile-ink: #fff;
+    }
+    [data-tile="pixel"] {
+        --tile-bg: #1a0b3d;
+        --tile-ink: #fff;
+    }
+    [data-tile="forum"] {
+        --tile-bg: #dfe3ff;
+        --tile-ink: #1e1b4b;
+    }
+    [data-tile="council"] {
+        --tile-bg: #4f46e5;
+        --tile-ink: #fff;
+    }
+</style>
+
+<style>
+    main {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: minmax(420px, 54vh) minmax(500px, 62vh) minmax(
+                440px,
+                52vh
+            );
+        grid-template-areas:
+            "intro intro intro intro keyland keyland keyland keyland keyland keyland keyland keyland"
+            "sheet sheet sheet sheet sheet survivors survivors survivors survivors calendar calendar calendar"
+            "pixel pixel pixel pixel forum forum forum forum council council council council";
+    }
+
+    header {
+        grid-area: intro;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 40px;
+        padding: 24px var(--gutter) 28px;
+    }
+
+    h1 {
+        margin-left: -0.05em;
+        font-size: clamp(6rem, 12.5vw, 13rem);
+        font-weight: 800;
+        line-height: 0.85;
+        letter-spacing: -0.02em;
+    }
+
+    header p {
+        max-width: 26ch;
+        font-size: 1.375rem;
+        line-height: 1.35;
+        text-wrap: balance;
+    }
+
+    @media (max-width: 1080px) {
+        main {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: auto 400px repeat(3, 500px);
+            grid-template-areas:
+                "intro intro"
+                "keyland keyland"
+                "sheet survivors"
+                "calendar pixel"
+                "forum council";
+        }
+    }
+
+    @media (max-width: 640px) {
+        main {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: none;
+            grid-auto-rows: auto;
+            grid-template-areas:
+                "intro"
+                "keyland"
+                "sheet"
+                "survivors"
+                "calendar"
+                "pixel"
+                "forum"
+                "council";
+        }
+
+        header {
+            gap: 24px;
+        }
+
+        main :global(.demo) {
+            height: 330px;
+        }
+
+        main :global([data-tile="keyland"] .demo) {
+            height: 300px;
+        }
+    }
+</style>

@@ -1,0 +1,165 @@
+---
+// Hiding the failures is the bias itself: only success is left to look at.
+---
+
+<div class="survivors">
+    <canvas></canvas>
+    <div class="live bar">
+        <span class="count" role="status"></span>
+        <button type="button">Ocultar los fracasos</button>
+    </div>
+</div>
+
+<style>
+    .survivors {
+        position: relative;
+        height: 100%;
+    }
+
+    canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .survivors .bar {
+        position: absolute;
+        inset: 20px var(--gutter) auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        pointer-events: none;
+    }
+
+    .count {
+        padding: 2px 6px;
+        margin-left: -6px;
+        background: #fff;
+        font-weight: 500;
+    }
+
+    button {
+        pointer-events: auto;
+        padding: 9px 16px;
+        border: 0;
+        border-radius: 999px;
+        background: #14142b;
+        color: #fff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>
+
+<script>
+    const root = document.querySelector<HTMLElement>(".survivors")!;
+    const canvas = root.querySelector("canvas")!;
+    const count = root.querySelector(".count")!;
+    const button = root.querySelector("button")!;
+    const context = canvas.getContext("2d")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const FAILURES = 300;
+    const SURVIVORS = 5;
+    const RADIUS = 26;
+    type Dot = { x: number; y: number; age: number; life: number };
+
+    let width = 0;
+    let height = 0;
+    let failures: Dot[] = [];
+    let survivors: { x: number; y: number }[] = [];
+    let hidden = false;
+    let frame = 0;
+
+    const spawn = (age = 0): Dot => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        age,
+        life: 160 + Math.random() * 340,
+    });
+
+    function reset() {
+        const ratio = Math.min(devicePixelRatio, 2);
+        width = canvas.clientWidth;
+        height = canvas.clientHeight;
+        canvas.width = width * ratio;
+        canvas.height = height * ratio;
+        context.setTransform(ratio, 0, 0, ratio, 0, 0);
+        failures = Array.from({ length: FAILURES }, () =>
+            spawn(Math.random() * 160),
+        );
+        survivors = [];
+        // Keep survivors apart from each other and below the controls.
+        const top = 80 + RADIUS;
+        for (let i = 0; i < 600 && survivors.length < SURVIVORS; i++) {
+            const x = RADIUS + Math.random() * (width - RADIUS * 2);
+            const y = top + Math.random() * Math.max(0, height - top - RADIUS);
+            if (
+                survivors.every(
+                    (s) => Math.hypot(s.x - x, s.y - y) > RADIUS * 2.3,
+                )
+            ) {
+                survivors.push({ x, y });
+            }
+        }
+        describe();
+        draw();
+    }
+
+    function describe() {
+        count.textContent = hidden
+            ? "Así parece que todos triunfan"
+            : `${survivors.length} triunfaron, ${FAILURES} no`;
+        button.textContent = hidden
+            ? "Mostrar los fracasos"
+            : "Ocultar los fracasos";
+    }
+
+    function draw() {
+        context.clearRect(0, 0, width, height);
+        if (!hidden) {
+            context.fillStyle = "#f02424";
+            for (const dot of failures) {
+                context.globalAlpha = still
+                    ? 1
+                    : Math.min(1, dot.age / 20, (dot.life - dot.age) / 40);
+                context.beginPath();
+                context.arc(dot.x, dot.y, 2.4, 0, Math.PI * 2);
+                context.fill();
+            }
+            context.globalAlpha = 1;
+        }
+        context.fillStyle = "#00c853";
+        for (const { x, y } of survivors) {
+            context.beginPath();
+            context.arc(x, y, RADIUS, 0, Math.PI * 2);
+            context.fill();
+        }
+    }
+
+    function tick() {
+        failures = failures.map((dot) => {
+            dot.age++;
+            return dot.age >= dot.life ? spawn() : dot;
+        });
+        draw();
+        frame = requestAnimationFrame(tick);
+    }
+
+    button.addEventListener("click", () => {
+        hidden = !hidden;
+        describe();
+        draw();
+    });
+    new ResizeObserver(reset).observe(canvas);
+    if (!still) {
+        // Only animate while the miniature is on screen.
+        new IntersectionObserver(([entry]) => {
+            cancelAnimationFrame(frame);
+            if (entry.isIntersecting) frame = requestAnimationFrame(tick);
+        }).observe(canvas);
+    }
+</script>
